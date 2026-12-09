@@ -1,0 +1,181 @@
+{
+  "zenodo_dsa": {
+    "unique_problems": 46,
+    "total_submissions": 5482,
+    "unique_users": 202,
+    "languages": {
+      "java": 2086,
+      "c": 2112,
+      "c++": 1284
+    },
+    "verdicts": {
+      "Wrong Answer": 1656,
+      "Accepted": 1649,
+      "Compilation Error": 1043,
+      "Presentation Error": 732,
+      "Runtime Error": 339,
+      "Time Limit Exceeded": 62,
+      "Memory Limit Exceeded": 1
+    },
+    "mvp_topic_candidates_count": 26,
+    "top_15_mvp_candidates": [
+      {
+        "problem_id": "prob_028",
+        "description_preview": "# Problem Description You will be given a string S (1<=|S|<=10000) containing English alphabets and digits without spaces. You need to extract the digits and pr",
+        "matched_topics": [
+          "strings"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 189
+      },
+      {
+        "problem_id": "prob_035",
+        "description_preview": "In this problem, you are building a simple health diagnostic tool. You will be given a person\u2019s weight in kilograms and their height in meters. You need to calc",
+        "matched_topics": [
+          "arrays"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 141
+      },
+      {
+        "problem_id": "prob_015",
+        "description_preview": "In this problem, you will be given 15 integers. Except one unique integer, all other numbers will occur in pairs. You need to find the unique integers. **Input*",
+        "matched_topics": [
+          "hashing"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 139
+      },
+      {
+        "problem_id": "prob_031",
+        "description_preview": "You are given a sequence of integers that must be inserted one by one into a collection. After each insertion, you must perform the following operation: Find th",
+        "matched_topics": [
+          "arrays"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 137
+      },
+      {
+        "problem_id": "prob_032",
+        "description_preview": "You are given the roots of two Binary Search Trees (BSTs), each containing distinct integers. Your task is to print all elements from both BSTs in a single sort",
+        "matched_topics": [
+          "arrays"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 104
+      },
+      {
+        "problem_id": "prob_006",
+        "description_preview": "A city named *Flower* on the western front, has been very quiet since some time after the deadly aftermath of war. But flowers are booming and things have start",
+        "matched_topics": [
+          "hashing"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 85
+      },
+      {
+        "problem_id": "prob_033",
+        "description_preview": "You are given a hash function defined as h(x) = x mod k, where k is a fixed positive integer.\\ Let there be :\\ A primary Binary Search Tree (BST) that stores ha",
+        "matched_topics": [
+          "hashing"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 73
+      },
+      {
+        "problem_id": "prob_019",
+        "description_preview": "In this problem, you are given a sorted list of n integers. You need to search whether a required integer is in it. **Input** First line consists of two integer",
+        "matched_topics": [
+          "arrays"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 72
+      },
+      {
+        "problem_id": "prob_011",
+        "description_preview": "A rectangular climbing wall is represented by an integer height-map H of size R \u00d7 C, where H[i][j] gives the height (in metres) of hold (i, j). Row indices run ",
+        "matched_topics": [
+          "arrays",
+          "hashing"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 63
+      },
+      {
+        "problem_id": "prob_040",
+        "description_preview": "**Strongly Connected Components Problem** Given a directed graph, find all strongly connected components. A strongly connected component is a subgraph where the",
+        "matched_topics": [
+          "strings"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 62
+      },
+      {
+        "problem_id": "prob_045",
+        "description_preview": "In this problem, you are given a list of n (3 <= n <= 1000) integers. You need to find whether the given list is sorted (either ascending or descending) or not.",
+        "matched_topics": [
+          "arrays"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 59
+      },
+      {
+        "problem_id": "prob_034",
+        "description_preview": "You are given the center (cx, cy) and the radius R of a circle. Then, you are given a point (px, py). Your task is to determine if the point lies **Inside**, **",
+        "matched_topics": [
+          "strings"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 53
+      },
+      {
+        "problem_id": "prob_005",
+        "description_preview": "A subsequence is a sequence that can be derived from another sequence of elements without changing the order of the remaining elements. In other words, it's a g",
+        "matched_topics": [
+          "arrays",
+          "strings"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 52
+      },
+      {
+        "problem_id": "prob_003",
+        "description_preview": "Do you know about the string beast? In programming, \"String Beast\" often refers to the challenges and complexities associated with handling strings, especially ",
+        "matched_topics": [
+          "strings"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 45
+      },
+      {
+        "problem_id": "prob_014",
+        "description_preview": "A palindrome is a string that reads the same backward as forward (e.g., madam, racecar, noon). You are required to check whether a given string is a palindrome ",
+        "matched_topics": [
+          "strings"
+        ],
+        "has_test_cases": true,
+        "wrong_submissions": 40
+      }
+    ]
+  },
+  "code_contests": {
+    "status": "tooling_repo_only_no_dataset_files",
+    "action": "Excluded from MVP ingestion; documented in audit manifest."
+  },
+  "project_codenet": {
+    "archive_size_gb": 7.77,
+    "sampled_files_extracted": 21,
+    "sample_files": [
+      "README.md",
+      "p02167.html",
+      "p00092.html",
+      "p01722.html",
+      "p01234.html",
+      "p03418.html",
+      "p02136.html",
+      "p03932.html",
+      "p03612.html",
+      "p02243.html"
+    ]
+  }
+}

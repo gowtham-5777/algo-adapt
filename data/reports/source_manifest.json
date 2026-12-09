@@ -1,0 +1,139 @@
+{
+  "zenodo_dsa": {
+    "file_count": 1,
+    "total_size_mb": 0.85,
+    "files": [
+      "zenodo_dsa.zip"
+    ],
+    "archive_inspection": {
+      "zenodo_dsa.zip": {
+        "archive_type": "zip",
+        "inner_file_count": 3,
+        "sample_entries": [
+          "CodeStream A Dataset of Iterative Programming Subm/details.md (0.0 MB)",
+          "CodeStream A Dataset of Iterative Programming Subm/Problem Data.csv (0.3 MB)",
+          "CodeStream A Dataset of Iterative Programming Subm/Submission Data.csv (5.68 MB)"
+        ],
+        "licence_entries": [],
+        "sample_preview": {
+          "CodeStream A Dataset of Iterative Programming Subm/details.md": [
+            "# Dataset Metadata Documentation",
+            "## Overview"
+          ],
+          "CodeStream A Dataset of Iterative Programming Subm/Problem Data.csv": [
+            "problem_id,problem_description,evaluation_test_cases",
+            "prob_001,\"In this problem, you are given an string consisting of alphabets and spaces. To preserve the privacy, you need to cipher the string according to the policy given below:"
+          ],
+          "CodeStream A Dataset of Iterative Programming Subm/Submission Data.csv": [
+            "submission_id,user_id,problem_id,attempt_number,programming_language,source_code,final_verdict,verdict_sequence_trace",
+            "eeb8f10d-e3d9-4b1e-9149-87ececf9f265-28078363,user_1,prob_006,1,java,\"import java.util.ArrayList;",
+            "import java.util.List;"
+          ]
+        }
+      }
+    },
+    "redistribution_approved": false
+  },
+  "code_contests": {
+    "file_count": 1,
+    "total_size_mb": 0.05,
+    "files": [
+      "code_contests.zip"
+    ],
+    "archive_inspection": {
+      "code_contests.zip": {
+        "archive_type": "zip",
+        "inner_file_count": 30,
+        "sample_entries": [
+          "code_contests-main/.bazelrc (0.0 MB)",
+          "code_contests-main/BUILD (0.0 MB)",
+          "code_contests-main/CONTRIBUTING.md (0.0 MB)",
+          "code_contests-main/LICENSE (0.01 MB)",
+          "code_contests-main/README.md (0.01 MB)",
+          "code_contests-main/WORKSPACE (0.0 MB)",
+          "code_contests-main/contest_problem.proto (0.0 MB)",
+          "code_contests-main/execution/BUILD.bazel (0.0 MB)",
+          "code_contests-main/execution/py_locations.cc (0.0 MB)",
+          "code_contests-main/execution/py_locations.h (0.0 MB)",
+          "code_contests-main/execution/py_tester_sandboxer.cc (0.01 MB)",
+          "code_contests-main/execution/py_tester_sandboxer.h (0.0 MB)",
+          "code_contests-main/execution/simple_threadpool.h (0.0 MB)",
+          "code_contests-main/execution/solve_example.cc (0.01 MB)",
+          "code_contests-main/execution/status_macros.h (0.0 MB)",
+          "code_contests-main/execution/status_matchers.h (0.01 MB)",
+          "code_contests-main/execution/temp_path.h (0.0 MB)",
+          "code_contests-main/execution/tester_sandboxer.cc (0.02 MB)",
+          "code_contests-main/execution/tester_sandboxer.h (0.01 MB)",
+          "code_contests-main/execution/tester_sandboxer_test.cc (0.02 MB)",
+          "code_contests-main/load_data_test.cc (0.0 MB)",
+          "code_contests-main/print_names.cc (0.0 MB)",
+          "code_contests-main/print_names_and_sources.py (0.0 MB)",
+          "code_contests-main/third_party/BUILD.bazel (0.0 MB)",
+          "code_contests-main/third_party/crc32.BUILD.bazel (0.0 MB)"
+        ],
+        "licence_entries": [
+          "code_contests-main/LICENSE",
+          "code_contests-main/README.md"
+        ],
+        "sample_preview": {
+          "code_contests-main/CONTRIBUTING.md": [
+            "# How to Contribute",
+            "# Pull Requests"
+          ],
+          "code_contests-main/README.md": [
+            "# CodeContests",
+            "CodeContests is a competitive programming dataset for machine-learning. This"
+          ]
+        }
+      }
+    },
+    "redistribution_approved": false
+  },
+  "project_codenet": {
+    "file_count": 1,
+    "total_size_mb": 7956.64,
+    "files": [
+      "project_codenet.gz"
+    ],
+    "archive_inspection": {
+      "project_codenet.gz": {
+        "archive_type": "tar.gz",
+        "sample_entries": [
+          "Project_CodeNet/README.md (0.01 MB)",
+          "Project_CodeNet/problem_descriptions/p02167.html (0.003 MB)",
+          "Project_CodeNet/problem_descriptions/p00092.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p01722.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p01234.html (0.004 MB)",
+          "Project_CodeNet/problem_descriptions/p03418.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p02136.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p03932.html (0.003 MB)",
+          "Project_CodeNet/problem_descriptions/p03612.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p02243.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p01546.html (0.005 MB)",
+          "Project_CodeNet/problem_descriptions/p01985.html (0.004 MB)",
+          "Project_CodeNet/problem_descriptions/p01746.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p03139.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p00367.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p02966.html (0.003 MB)",
+          "Project_CodeNet/problem_descriptions/p01445.html (0.004 MB)",
+          "Project_CodeNet/problem_descriptions/p00716.html (0.007 MB)",
+          "Project_CodeNet/problem_descriptions/p02979.html (0.003 MB)",
+          "Project_CodeNet/problem_descriptions/p01800.html (0.003 MB)",
+          "Project_CodeNet/problem_descriptions/p00125.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p00847.html (0.003 MB)",
+          "Project_CodeNet/problem_descriptions/p02642.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p02970.html (0.002 MB)",
+          "Project_CodeNet/problem_descriptions/p03041.html (0.001 MB)"
+        ],
+        "sample_preview": {
+          "Project_CodeNet/README.md": [
+            "## Directory structure and naming convention",
+            "The data and metadata are organized in a rigorous directory structure. At the top level sits the `Project CodeNet` directory with several sub-directories, `data`, `metadata`, and `problem_descriptions"
+          ]
+        },
+        "note": "Stopped streaming after first 25 files for speed."
+      }
+    },
+    "redistribution_approved": false
+  }
+}
