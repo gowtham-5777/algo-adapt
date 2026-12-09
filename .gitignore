@@ -1,0 +1,35 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Raw & interim datasets (never commit large/unreviewed archives)
+data/raw/
+data/interim/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend / Node
+frontend/node_modules/
+node_modules/
+frontend/dist/
+dist/
+*.log
+
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
