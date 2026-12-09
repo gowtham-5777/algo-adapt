@@ -1,0 +1,2159 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-12-09T16:31:21.068735+00:00",
+  "topics": [
+    {
+      "topic_id": "TOP-ARRAY",
+      "name": "Array",
+      "color_hex": "#6366F1",
+      "display_order": 1,
+      "prerequisite_topic_ids": [],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-STRING",
+      "name": "String",
+      "color_hex": "#A855F7",
+      "display_order": 2,
+      "prerequisite_topic_ids": [
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-HASHMAP",
+      "name": "Hash map",
+      "color_hex": "#2563EB",
+      "display_order": 3,
+      "prerequisite_topic_ids": [
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-STACK",
+      "name": "Stack",
+      "color_hex": "#10B981",
+      "display_order": 4,
+      "prerequisite_topic_ids": [
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-QUEUE",
+      "name": "Queue / Deque",
+      "color_hex": "#D97706",
+      "display_order": 5,
+      "prerequisite_topic_ids": [
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-LINKEDLIST",
+      "name": "Linked List",
+      "color_hex": "#EAB308",
+      "display_order": 6,
+      "prerequisite_topic_ids": [
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-TREES",
+      "name": "Trees",
+      "color_hex": "#E11D48",
+      "display_order": 7,
+      "prerequisite_topic_ids": [
+        "TOP-LINKEDLIST",
+        "TOP-QUEUE",
+        "TOP-RECURSION"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-RECURSION",
+      "name": "Recursion",
+      "color_hex": "#7C3AED",
+      "display_order": 8,
+      "prerequisite_topic_ids": [
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-HEAP",
+      "name": "Heap",
+      "color_hex": "#0D9488",
+      "display_order": 9,
+      "prerequisite_topic_ids": [
+        "TOP-TREES"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-GRAPHS",
+      "name": "Graphs",
+      "color_hex": "#A16207",
+      "display_order": 10,
+      "prerequisite_topic_ids": [
+        "TOP-TREES",
+        "TOP-QUEUE",
+        "TOP-HEAP"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-TRIE",
+      "name": "Trie",
+      "color_hex": "#9F1239",
+      "display_order": 11,
+      "prerequisite_topic_ids": [
+        "TOP-STRING",
+        "TOP-TREES"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-DP",
+      "name": "Dynamic Programming",
+      "color_hex": "#64748B",
+      "display_order": 12,
+      "prerequisite_topic_ids": [
+        "TOP-RECURSION",
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-GREEDY",
+      "name": "Greedy",
+      "color_hex": "#C026D3",
+      "display_order": 13,
+      "prerequisite_topic_ids": [
+        "TOP-SORTING",
+        "TOP-HEAP"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-BIT",
+      "name": "Bit Manipulation",
+      "color_hex": "#1D4ED8",
+      "display_order": 14,
+      "prerequisite_topic_ids": [
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-SORTING",
+      "name": "Sorting Algorithms",
+      "color_hex": "#E2E8F0",
+      "display_order": 15,
+      "prerequisite_topic_ids": [
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "topic_id": "TOP-RANGE",
+      "name": "Range Structures",
+      "color_hex": "#059669",
+      "display_order": 16,
+      "prerequisite_topic_ids": [
+        "TOP-TREES",
+        "TOP-ARRAY"
+      ],
+      "status": "active"
+    }
+  ],
+  "concepts": [
+    {
+      "concept_id": "CON-ARRAY-TWO_POINTER",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": null,
+      "name": "Two Pointer",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-OPPOSITE_ENDS_LEFT_RIGHT",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-TWO_POINTER",
+      "name": "Opposite ends (left + right)",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-TWO_POINTER"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-SAME_DIRECTION_FAST_SLOW",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-TWO_POINTER",
+      "name": "Same direction (fast & slow pointers)",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-TWO_POINTER"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-PARTITION_DUTCH_FLAG",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-TWO_POINTER",
+      "name": "Partition / Dutch flag",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-TWO_POINTER"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-SLIDING_WINDOW",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": null,
+      "name": "Sliding Window",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-FIXED_SIZE",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-SLIDING_WINDOW",
+      "name": "Fixed Size",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-SLIDING_WINDOW"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-VARIABLE_SIZE",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-SLIDING_WINDOW",
+      "name": "Variable Size",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-SLIDING_WINDOW"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-PREFIX_BASED",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": null,
+      "name": "Prefix Based",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-PREFIX_SUM",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-PREFIX_BASED",
+      "name": "Prefix Sum",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-PREFIX_BASED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-PREFIX_XOR",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-PREFIX_BASED",
+      "name": "Prefix XOR",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-PREFIX_BASED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-2D_PREFIX",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-PREFIX_BASED",
+      "name": "2D Prefix",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-PREFIX_BASED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-KADANE_S_SUBARRAY",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": null,
+      "name": "Kadane's / Subarray",
+      "depth": 1,
+      "display_order": 4,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-MAX_SUBARRAY_SUM_KADANE_",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-KADANE_S_SUBARRAY",
+      "name": "Max subarray sum (Kadane's)",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-KADANE_S_SUBARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-MAX_PRODUCT_SUBARRAY",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-KADANE_S_SUBARRAY",
+      "name": "Max product subarray",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-KADANE_S_SUBARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-SUBARRAY_WITH_GIVEN_XOR_",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-KADANE_S_SUBARRAY",
+      "name": "Subarray with given XOR / sum",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-KADANE_S_SUBARRAY"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-BINARY_SEARCH",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": null,
+      "name": "Binary Search",
+      "depth": 1,
+      "display_order": 5,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-BINARY_SEARCH_ON_INDEX",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-BINARY_SEARCH",
+      "name": "Binary search on index",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-BINARY_SEARCH"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-ARRAY-BINARY_SEARCH_ON_ANSWER",
+      "topic_id": "TOP-ARRAY",
+      "parent_concept_id": "CON-ARRAY-BINARY_SEARCH",
+      "name": "Binary search on answer",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-ARRAY-BINARY_SEARCH"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-SLIDING_WINDOW",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": null,
+      "name": "Sliding Window",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-LONGEST_SUBSTRING_WITHOU",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": "CON-STRING-SLIDING_WINDOW",
+      "name": "Longest substring without repeat",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STRING-SLIDING_WINDOW"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-MINIMUM_WINDOW_SUBSTRING",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": "CON-STRING-SLIDING_WINDOW",
+      "name": "Minimum window substring",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STRING-SLIDING_WINDOW"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-ANAGRAM_PERMUTATION_IN_S",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": "CON-STRING-SLIDING_WINDOW",
+      "name": "Anagram / permutation in string",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STRING-SLIDING_WINDOW"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-TWO_POINTERS",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": null,
+      "name": "Two Pointers",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-PALINDROME_CHECK",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": "CON-STRING-TWO_POINTERS",
+      "name": "Palindrome check",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STRING-TWO_POINTERS"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-REVERSE_WORDS_CHARACTERS",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": "CON-STRING-TWO_POINTERS",
+      "name": "Reverse words / characters",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STRING-TWO_POINTERS"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-STRING_COMPRESSION",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": "CON-STRING-TWO_POINTERS",
+      "name": "String compression",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STRING-TWO_POINTERS"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-PATTERN_MATCHING",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": null,
+      "name": "Pattern Matching",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-KMP_FAILURE_FUNCTION",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": "CON-STRING-PATTERN_MATCHING",
+      "name": "KMP (failure function)",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STRING-PATTERN_MATCHING"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-RABIN_KARP_ROLLING_HASH",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": "CON-STRING-PATTERN_MATCHING",
+      "name": "Rabin-Karp (rolling hash)",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STRING-PATTERN_MATCHING"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STRING-Z_ALGORITHM",
+      "topic_id": "TOP-STRING",
+      "parent_concept_id": "CON-STRING-PATTERN_MATCHING",
+      "name": "Z-algorithm",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STRING-PATTERN_MATCHING"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HASHMAP-FREQUENCY_BASED",
+      "topic_id": "TOP-HASHMAP",
+      "parent_concept_id": null,
+      "name": "Frequency Based",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HASHMAP-LOOKUP_BASED",
+      "topic_id": "TOP-HASHMAP",
+      "parent_concept_id": null,
+      "name": "Lookup Based",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HASHMAP-SET_BASED",
+      "topic_id": "TOP-HASHMAP",
+      "parent_concept_id": null,
+      "name": "Set Based",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HASHMAP-INDEX_MAPPING",
+      "topic_id": "TOP-HASHMAP",
+      "parent_concept_id": null,
+      "name": "Index Mapping",
+      "depth": 1,
+      "display_order": 4,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HASHMAP-GROUPING_PATTERN",
+      "topic_id": "TOP-HASHMAP",
+      "parent_concept_id": null,
+      "name": "Grouping Pattern",
+      "depth": 1,
+      "display_order": 5,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-MONOTONIC_STACK",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": null,
+      "name": "Monotonic Stack",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-INCREASING",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": "CON-STACK-MONOTONIC_STACK",
+      "name": "Increasing",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STACK-MONOTONIC_STACK"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-DECREASING",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": "CON-STACK-MONOTONIC_STACK",
+      "name": "Decreasing",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STACK-MONOTONIC_STACK"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-NEAREST_ELEMENT",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": null,
+      "name": "Nearest Element",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-NEXT_GREATER",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": "CON-STACK-NEAREST_ELEMENT",
+      "name": "Next Greater",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STACK-NEAREST_ELEMENT"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-NEXT_SMALLER",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": "CON-STACK-NEAREST_ELEMENT",
+      "name": "Next Smaller",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STACK-NEAREST_ELEMENT"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-PREVIOUS_VARIANTS",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": "CON-STACK-NEAREST_ELEMENT",
+      "name": "Previous Variants",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-STACK-NEAREST_ELEMENT"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-RANGE_SPAN",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": null,
+      "name": "Range / Span",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-MIN_MAX_STACK",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": null,
+      "name": "Min / Max Stack",
+      "depth": 1,
+      "display_order": 4,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-EXPRESSION_HANDLING",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": null,
+      "name": "Expression Handling",
+      "depth": 1,
+      "display_order": 5,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-STACK-HISTOGRAM_PATTERN",
+      "topic_id": "TOP-STACK",
+      "parent_concept_id": null,
+      "name": "Histogram Pattern",
+      "depth": 1,
+      "display_order": 6,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-QUEUE-FIFO_PROCESSING",
+      "topic_id": "TOP-QUEUE",
+      "parent_concept_id": null,
+      "name": "FIFO Processing",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-QUEUE-LEVEL_WISE_PROCESSING",
+      "topic_id": "TOP-QUEUE",
+      "parent_concept_id": null,
+      "name": "Level-wise Processing",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-QUEUE-CIRCULAR_QUEUE_PATTERN",
+      "topic_id": "TOP-QUEUE",
+      "parent_concept_id": null,
+      "name": "Circular Queue Pattern",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-QUEUE-DEQUE_BASED",
+      "topic_id": "TOP-QUEUE",
+      "parent_concept_id": null,
+      "name": "Deque Based",
+      "depth": 1,
+      "display_order": 4,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-LINKEDLIST-POINTER_TECHNIQUES",
+      "topic_id": "TOP-LINKEDLIST",
+      "parent_concept_id": null,
+      "name": "Pointer Techniques",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-LINKEDLIST-FAST_SLOW",
+      "topic_id": "TOP-LINKEDLIST",
+      "parent_concept_id": "CON-LINKEDLIST-POINTER_TECHNIQUES",
+      "name": "Fast-Slow",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-LINKEDLIST-POINTER_TECHNIQUES"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-LINKEDLIST-CYCLE_DETECTION",
+      "topic_id": "TOP-LINKEDLIST",
+      "parent_concept_id": "CON-LINKEDLIST-POINTER_TECHNIQUES",
+      "name": "Cycle Detection",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-LINKEDLIST-POINTER_TECHNIQUES"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-LINKEDLIST-FINDING_MIDDLE",
+      "topic_id": "TOP-LINKEDLIST",
+      "parent_concept_id": "CON-LINKEDLIST-POINTER_TECHNIQUES",
+      "name": "Finding Middle",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-LINKEDLIST-POINTER_TECHNIQUES"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-LINKEDLIST-REVERSAL",
+      "topic_id": "TOP-LINKEDLIST",
+      "parent_concept_id": null,
+      "name": "Reversal",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-LINKEDLIST-FULL_REVERSE",
+      "topic_id": "TOP-LINKEDLIST",
+      "parent_concept_id": "CON-LINKEDLIST-REVERSAL",
+      "name": "Full Reverse",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-LINKEDLIST-REVERSAL"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-LINKEDLIST-PARTIAL_K_GROUP",
+      "topic_id": "TOP-LINKEDLIST",
+      "parent_concept_id": "CON-LINKEDLIST-REVERSAL",
+      "name": "Partial (k-group)",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-LINKEDLIST-REVERSAL"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-LINKEDLIST-MERGE_LISTS",
+      "topic_id": "TOP-LINKEDLIST",
+      "parent_concept_id": null,
+      "name": "Merge Lists",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-TRAVERSAL",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": null,
+      "name": "Traversal",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-DFS_PRE_IN_POST_ORDER",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": "CON-TREES-TRAVERSAL",
+      "name": "DFS (Pre / In / Post order)",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-TREES-TRAVERSAL"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-BFS_LEVEL_ORDER_ZIGZAG_R",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": "CON-TREES-TRAVERSAL",
+      "name": "BFS (Level Order / zigzag / right side view)",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-TREES-TRAVERSAL"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-RECURSION_PATTERNS",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": null,
+      "name": "Recursion Patterns",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-TOP_DOWN_APPROACH",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": "CON-TREES-RECURSION_PATTERNS",
+      "name": "Top Down approach",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-TREES-RECURSION_PATTERNS"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-BOTTOM_UP_APPROACH",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": "CON-TREES-RECURSION_PATTERNS",
+      "name": "Bottom Up approach",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-TREES-RECURSION_PATTERNS"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-PATH_BASED",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": null,
+      "name": "Path Based",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-MAX_PATH_SUM",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": "CON-TREES-PATH_BASED",
+      "name": "Max path sum",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-TREES-PATH_BASED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-DIAMETER_HEIGHT_DEPTH",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": "CON-TREES-PATH_BASED",
+      "name": "Diameter / Height / Depth",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-TREES-PATH_BASED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TREES-BST_BINARY_SEARCH_TREE",
+      "topic_id": "TOP-TREES",
+      "parent_concept_id": null,
+      "name": "BST (Binary Search Tree)",
+      "depth": 1,
+      "display_order": 4,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-BACKTRACKING",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": null,
+      "name": "Backtracking",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-EXPLORATION",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-BACKTRACKING",
+      "name": "Exploration",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [
+        "CON-RECURSION-BACKTRACKING"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-DECISION_TREE",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-EXPLORATION",
+      "name": "Decision Tree",
+      "depth": 3,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-EXPLORATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-CHOOSE_EXPLORE_UNCHOOSE",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-EXPLORATION",
+      "name": "Choose-Explore-Unchoose",
+      "depth": 3,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-EXPLORATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-SUBSETS_POWER_SET",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-EXPLORATION",
+      "name": "Subsets (power set)",
+      "depth": 3,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-EXPLORATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-PERMUTATIONS_COMBINATION",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-EXPLORATION",
+      "name": "Permutations / Combinations (nCr)",
+      "depth": 3,
+      "display_order": 4,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-EXPLORATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-WORD_SEARCH_ON_GRID",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-EXPLORATION",
+      "name": "Word search on grid",
+      "depth": 3,
+      "display_order": 5,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-EXPLORATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-PALINDROME_PARTITIONING",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-EXPLORATION",
+      "name": "Palindrome partitioning",
+      "depth": 3,
+      "display_order": 6,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-EXPLORATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-PRUNING_STATE_TRACKING",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-BACKTRACKING",
+      "name": "Pruning / State Tracking",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-BACKTRACKING"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-DIVIDE_CONQUER",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": null,
+      "name": "Divide & Conquer",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-MERGE_SORT_PATTERN",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-DIVIDE_CONQUER",
+      "name": "Merge sort pattern",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-DIVIDE_CONQUER"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-QUICK_SELECT_KTH_LARGEST",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-DIVIDE_CONQUER",
+      "name": "Quick select (Kth largest)",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-DIVIDE_CONQUER"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RECURSION-COUNT_INVERSIONS",
+      "topic_id": "TOP-RECURSION",
+      "parent_concept_id": "CON-RECURSION-DIVIDE_CONQUER",
+      "name": "Count inversions",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RECURSION-DIVIDE_CONQUER"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HEAP-TOP_K_KTH_ELEMENT_K_CLOS",
+      "topic_id": "TOP-HEAP",
+      "parent_concept_id": null,
+      "name": "Top K / Kth Element / K closest points",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HEAP-GREEDY_HEAP",
+      "topic_id": "TOP-HEAP",
+      "parent_concept_id": null,
+      "name": "Greedy + Heap",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HEAP-TASK_SCHEDULER",
+      "topic_id": "TOP-HEAP",
+      "parent_concept_id": "CON-HEAP-GREEDY_HEAP",
+      "name": "Task scheduler",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-HEAP-GREEDY_HEAP"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HEAP-MEETING_ROOMS",
+      "topic_id": "TOP-HEAP",
+      "parent_concept_id": "CON-HEAP-GREEDY_HEAP",
+      "name": "Meeting rooms",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-HEAP-GREEDY_HEAP"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HEAP-REORGANIZE_STRING",
+      "topic_id": "TOP-HEAP",
+      "parent_concept_id": "CON-HEAP-GREEDY_HEAP",
+      "name": "Reorganize string",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-HEAP-GREEDY_HEAP"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HEAP-HUFFMAN_ENCODING",
+      "topic_id": "TOP-HEAP",
+      "parent_concept_id": "CON-HEAP-GREEDY_HEAP",
+      "name": "Huffman encoding",
+      "depth": 2,
+      "display_order": 4,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-HEAP-GREEDY_HEAP"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-HEAP-K_WAY_MERGE",
+      "topic_id": "TOP-HEAP",
+      "parent_concept_id": null,
+      "name": "K-way Merge",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-TRAVERSAL",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": null,
+      "name": "Traversal",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-BFS",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-TRAVERSAL",
+      "name": "BFS",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-TRAVERSAL"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-DFS",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-TRAVERSAL",
+      "name": "DFS",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-TRAVERSAL"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-CYCLE_DETECTION",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": null,
+      "name": "Cycle Detection",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-DIRECTED",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-CYCLE_DETECTION",
+      "name": "Directed",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-CYCLE_DETECTION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-UNDIRECTED",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-CYCLE_DETECTION",
+      "name": "Undirected",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-CYCLE_DETECTION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-TOPOLOGICAL_SORT",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": null,
+      "name": "Topological Sort",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-TOPOLOGICAL_SORT_BFS_DFS",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-TOPOLOGICAL_SORT",
+      "name": "Topological Sort (BFS / DFS)",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-TOPOLOGICAL_SORT"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-KAHN_S_ALGORITHM_BFS_IN_",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-TOPOLOGICAL_SORT",
+      "name": "Kahn's algorithm (BFS in-degree)",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-TOPOLOGICAL_SORT"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-DFS_BASED_TOPO_SORT",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-TOPOLOGICAL_SORT",
+      "name": "DFS-based topo sort",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-TOPOLOGICAL_SORT"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-SHORTEST_PATH",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": null,
+      "name": "Shortest Path",
+      "depth": 1,
+      "display_order": 4,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-DIJKSTRA",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-SHORTEST_PATH",
+      "name": "Dijkstra",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-SHORTEST_PATH"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-BELLMAN_FORD",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-SHORTEST_PATH",
+      "name": "Bellman-Ford",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-SHORTEST_PATH"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-FLOYD_WARSHALL_ALL_PAIRS",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-SHORTEST_PATH",
+      "name": "Floyd-Warshall (all pairs)",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-SHORTEST_PATH"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-SPANNING_TREE",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": null,
+      "name": "Spanning Tree",
+      "depth": 1,
+      "display_order": 5,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-KRUSKAL",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-SPANNING_TREE",
+      "name": "Kruskal",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-SPANNING_TREE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-PRIMS",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": "CON-GRAPHS-SPANNING_TREE",
+      "name": "Prims",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GRAPHS-SPANNING_TREE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-UNION_FIND_DSU_DETECT_CY",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": null,
+      "name": "Union-Find (DSU) Detect cycle in undirected",
+      "depth": 1,
+      "display_order": 6,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GRAPHS-BIPARTITE_MULTI_SOURCE_B",
+      "topic_id": "TOP-GRAPHS",
+      "parent_concept_id": null,
+      "name": "Bipartite / Multi-source BFS / 0-1 BFS",
+      "depth": 1,
+      "display_order": 7,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TRIE-PREFIX_BASED",
+      "topic_id": "TOP-TRIE",
+      "parent_concept_id": null,
+      "name": "Prefix Based",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TRIE-INSERT_SEARCH",
+      "topic_id": "TOP-TRIE",
+      "parent_concept_id": "CON-TRIE-PREFIX_BASED",
+      "name": "Insert / Search",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-TRIE-PREFIX_BASED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TRIE-PREFIX_MATCH",
+      "topic_id": "TOP-TRIE",
+      "parent_concept_id": "CON-TRIE-PREFIX_BASED",
+      "name": "Prefix Match",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-TRIE-PREFIX_BASED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-TRIE-BITWISE_TRIE",
+      "topic_id": "TOP-TRIE",
+      "parent_concept_id": null,
+      "name": "Bitwise Trie",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-CORE",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": null,
+      "name": "Core",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-1D_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-CORE",
+      "name": "1D DP",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-CORE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-2D_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-CORE",
+      "name": "2D DP",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-CORE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-TRANSITION_TYPE",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": null,
+      "name": "Transition Type",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-LINEAR_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-TRANSITION_TYPE",
+      "name": "Linear DP",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-TRANSITION_TYPE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-GRID_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-TRANSITION_TYPE",
+      "name": "Grid DP",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-TRANSITION_TYPE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-DECISION_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-TRANSITION_TYPE",
+      "name": "Decision DP",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-TRANSITION_TYPE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-PATTERN_TYPES",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": null,
+      "name": "Pattern Types",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-KNAPSACK",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-PATTERN_TYPES",
+      "name": "Knapsack",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-PATTERN_TYPES"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-SEQUENCE_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-PATTERN_TYPES",
+      "name": "Sequence DP",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-PATTERN_TYPES"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-PARTITION_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-PATTERN_TYPES",
+      "name": "Partition DP",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-PATTERN_TYPES"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-INTERVAL_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-PATTERN_TYPES",
+      "name": "Interval DP",
+      "depth": 2,
+      "display_order": 4,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-PATTERN_TYPES"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-ADVANCED",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": null,
+      "name": "Advanced",
+      "depth": 1,
+      "display_order": 4,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-BITMASK_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-ADVANCED",
+      "name": "Bitmask DP",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-ADVANCED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-DIGIT_DP",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-ADVANCED",
+      "name": "Digit DP",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-ADVANCED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-DP_ON_TREES",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-ADVANCED",
+      "name": "DP on Trees",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-ADVANCED"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-OPTIMIZATION",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": null,
+      "name": "Optimization",
+      "depth": 1,
+      "display_order": 5,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-MEMOIZATION",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-OPTIMIZATION",
+      "name": "Memoization",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-OPTIMIZATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-DP-TABULATION",
+      "topic_id": "TOP-DP",
+      "parent_concept_id": "CON-DP-OPTIMIZATION",
+      "name": "Tabulation",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-DP-OPTIMIZATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-INTERVAL_GREEDY",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": null,
+      "name": "Interval Greedy",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-ACTIVITY_SELECTION",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": "CON-GREEDY-INTERVAL_GREEDY",
+      "name": "Activity Selection",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GREEDY-INTERVAL_GREEDY"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-NON_OVERLAPPING_INTERVAL",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": "CON-GREEDY-INTERVAL_GREEDY",
+      "name": "Non-overlapping Intervals",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GREEDY-INTERVAL_GREEDY"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-MINIMUM_REMOVALS",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": "CON-GREEDY-INTERVAL_GREEDY",
+      "name": "Minimum Removals",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GREEDY-INTERVAL_GREEDY"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-SCHEDULING_GREEDY",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": null,
+      "name": "Scheduling Greedy",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-DEADLINE_BASED_SCHEDULIN",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": "CON-GREEDY-SCHEDULING_GREEDY",
+      "name": "Deadline Based Scheduling",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GREEDY-SCHEDULING_GREEDY"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-PROFIT_BASED_SELECTION",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": "CON-GREEDY-SCHEDULING_GREEDY",
+      "name": "Profit Based Selection",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GREEDY-SCHEDULING_GREEDY"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-RESOURCE_ALLOCATION",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": null,
+      "name": "Resource Allocation",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-MINIMUM_PLATFORMS_ROOMS",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": "CON-GREEDY-RESOURCE_ALLOCATION",
+      "name": "Minimum Platforms / Rooms",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GREEDY-RESOURCE_ALLOCATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-MEETING_ROOMS",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": "CON-GREEDY-RESOURCE_ALLOCATION",
+      "name": "Meeting Rooms",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-GREEDY-RESOURCE_ALLOCATION"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-JUMP_GAME_PATTERN",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": null,
+      "name": "Jump Game Pattern",
+      "depth": 1,
+      "display_order": 4,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-GREEDY-HUFFMAN_MERGE_COST",
+      "topic_id": "TOP-GREEDY",
+      "parent_concept_id": null,
+      "name": "Huffman / Merge Cost",
+      "depth": 1,
+      "display_order": 5,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-BIT-CORE",
+      "topic_id": "TOP-BIT",
+      "parent_concept_id": null,
+      "name": "Core",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-BIT-XOR_PATTERN",
+      "topic_id": "TOP-BIT",
+      "parent_concept_id": "CON-BIT-CORE",
+      "name": "XOR Pattern",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-BIT-CORE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-BIT-BIT_MASKING",
+      "topic_id": "TOP-BIT",
+      "parent_concept_id": "CON-BIT-CORE",
+      "name": "Bit Masking",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-BIT-CORE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-BIT-USAGE",
+      "topic_id": "TOP-BIT",
+      "parent_concept_id": null,
+      "name": "Usage",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-BIT-SUBSET_VIA_BITS",
+      "topic_id": "TOP-BIT",
+      "parent_concept_id": "CON-BIT-USAGE",
+      "name": "Subset via Bits",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-BIT-USAGE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-BIT-BIT_CHECKS",
+      "topic_id": "TOP-BIT",
+      "parent_concept_id": "CON-BIT-USAGE",
+      "name": "Bit Checks",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-BIT-USAGE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-BIT-PREFIX_XOR",
+      "topic_id": "TOP-BIT",
+      "parent_concept_id": "CON-BIT-USAGE",
+      "name": "Prefix XOR",
+      "depth": 2,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-BIT-USAGE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-SORTING-BUBBLE_SORT",
+      "topic_id": "TOP-SORTING",
+      "parent_concept_id": null,
+      "name": "Bubble Sort",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-SORTING-SELECTION_SORT",
+      "topic_id": "TOP-SORTING",
+      "parent_concept_id": null,
+      "name": "Selection Sort",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-SORTING-INSERTION_SORT",
+      "topic_id": "TOP-SORTING",
+      "parent_concept_id": null,
+      "name": "Insertion Sort",
+      "depth": 1,
+      "display_order": 3,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-SORTING-MERGE_SORT",
+      "topic_id": "TOP-SORTING",
+      "parent_concept_id": null,
+      "name": "Merge Sort",
+      "depth": 1,
+      "display_order": 4,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-SORTING-QUICK_SORT",
+      "topic_id": "TOP-SORTING",
+      "parent_concept_id": null,
+      "name": "Quick Sort",
+      "depth": 1,
+      "display_order": 5,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-SORTING-HEAP_SORT",
+      "topic_id": "TOP-SORTING",
+      "parent_concept_id": null,
+      "name": "Heap Sort",
+      "depth": 1,
+      "display_order": 6,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-SORTING-COUNTING_SORT",
+      "topic_id": "TOP-SORTING",
+      "parent_concept_id": null,
+      "name": "Counting Sort",
+      "depth": 1,
+      "display_order": 7,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-SORTING-RADIX_SORT",
+      "topic_id": "TOP-SORTING",
+      "parent_concept_id": null,
+      "name": "Radix Sort",
+      "depth": 1,
+      "display_order": 8,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-SORTING-BUCKET_SORT",
+      "topic_id": "TOP-SORTING",
+      "parent_concept_id": null,
+      "name": "Bucket Sort",
+      "depth": 1,
+      "display_order": 9,
+      "is_leaf": true,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RANGE-SEGMENT_TREE",
+      "topic_id": "TOP-RANGE",
+      "parent_concept_id": null,
+      "name": "Segment Tree",
+      "depth": 1,
+      "display_order": 1,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RANGE-RANGE_QUERY",
+      "topic_id": "TOP-RANGE",
+      "parent_concept_id": "CON-RANGE-SEGMENT_TREE",
+      "name": "Range Query",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RANGE-SEGMENT_TREE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RANGE-LAZY_PROPAGATION",
+      "topic_id": "TOP-RANGE",
+      "parent_concept_id": "CON-RANGE-SEGMENT_TREE",
+      "name": "Lazy Propagation",
+      "depth": 2,
+      "display_order": 2,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RANGE-SEGMENT_TREE"
+      ],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RANGE-FENWICK_TREE",
+      "topic_id": "TOP-RANGE",
+      "parent_concept_id": null,
+      "name": "Fenwick Tree",
+      "depth": 1,
+      "display_order": 2,
+      "is_leaf": false,
+      "prerequisite_ids": [],
+      "status": "active"
+    },
+    {
+      "concept_id": "CON-RANGE-PREFIX_QUERY",
+      "topic_id": "TOP-RANGE",
+      "parent_concept_id": "CON-RANGE-FENWICK_TREE",
+      "name": "Prefix Query",
+      "depth": 2,
+      "display_order": 1,
+      "is_leaf": true,
+      "prerequisite_ids": [
+        "CON-RANGE-FENWICK_TREE"
+      ],
+      "status": "active"
+    }
+  ]
+}

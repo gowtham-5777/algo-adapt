@@ -1,0 +1,31 @@
+{
+  "total_topics_in_tree": 16,
+  "total_concepts_in_tree": 163,
+  "total_questions": 42,
+  "total_misconceptions": 84,
+  "total_code_solutions": 252,
+  "total_test_cases": 126,
+  "questions_by_topic": {
+    "TOP-ARRAY": 14,
+    "TOP-STRING": 14,
+    "TOP-HASHMAP": 14
+  },
+  "questions_by_type": {
+    "coding": 15,
+    "bug_identification": 9,
+    "code_tracing": 6,
+    "mcq": 9,
+    "short_answer": 3
+  },
+  "questions_by_difficulty": {
+    "easy": 21,
+    "medium": 15,
+    "hard": 6
+  },
+  "duplicate_titles": [
+    "trace the output of a hashmap-based frequency counter"
+  ],
+  "flagged_issues": [
+    "ALG-ARRAY-002: topic drift ('linked list' title inside TOP-ARRAY)"
+  ]
+}
