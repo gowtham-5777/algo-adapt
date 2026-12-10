@@ -16,9 +16,14 @@ class Base(DeclarativeBase):
     })
 
 
-def database_url():
+def database_url(*, migrations=False):
     """Resolve local SQLite paths against the repo, independent of CLI cwd."""
-    url = make_url(settings.database_url.get_secret_value())
+    value = settings.database_url.get_secret_value()
+    if migrations and value.startswith(("postgres:", "postgresql:", "postgresql+")) and settings.database_url_unpooled.get_secret_value():
+        value = settings.database_url_unpooled.get_secret_value()
+    url = make_url(value)
+    if url.drivername in ("postgres", "postgresql"):
+        url = url.set(drivername="postgresql+psycopg")
     if url.drivername.startswith("sqlite") and url.database not in (None, "", ":memory:"):
         if not Path(url.database).is_absolute():
             url = url.set(database=str(ROOT_DIR / url.database))
@@ -26,8 +31,8 @@ def database_url():
 
 
 def make_engine(url):
-    engine = create_engine(url, connect_args={"check_same_thread": False}
-                           if str(url).startswith("sqlite") else {})
+    engine = create_engine(url, pool_pre_ping=True, connect_args={"check_same_thread": False}
+                           if str(url).startswith("sqlite") else {"connect_timeout": 10})
     if engine.dialect.name == "sqlite":
         @event.listens_for(engine, "connect")
         def enable_foreign_keys(connection, _):

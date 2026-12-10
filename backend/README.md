@@ -1,4 +1,4 @@
-# AlgoAdapt backend — Phase 1
+# AlgoAdapt backend — Phases 1 and 2
 
 Run from the repository root on Windows with the existing Python 3.13 environment:
 
@@ -59,9 +59,61 @@ rechecks candidates against stored questions and persists the reason and
 policy version, including when the pool is exhausted. The caller supplies
 assessment scope and evidence; it owns the transaction.
 
-This phase supplies persistence and deterministic services. HTTP endpoints,
-LLM calls, and feedback rendering are not included. A future attempt handler
-must commit `status=received` and its unique idempotency key before calling
-the single LLM adapter, and the control-mode feedback renderer must show only
-correctness. Learner code is never executed; the database constrains attempt
-`execution_status` to `not_run`.
+## Phase 2 REST API
+
+Start the API from the repository root after migration and seeding:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload
+.\.venv\Scripts\python.exe -m pytest backend/tests -v
+```
+
+Interactive API documentation is at `/api/v1/docs`, with the OpenAPI contract
+at `/api/v1/openapi.json`. All routes, including health and documentation,
+live under `/api/v1`. The application never creates or changes tables at startup.
+Set a nonempty `JWT_SECRET` before registering or logging in. Tokens expire in
+24 hours; logout is stateless and clients must discard their token.
+`FRONTEND_ORIGINS` accepts comma-separated origins in addition to the two
+local Vite origins (`http://localhost:5173` and `http://127.0.0.1:5173`).
+
+The public curriculum tree is an ordered array of topics. Each topic and
+concept nests descendants under `concepts`; question counts include approved,
+active descendants. An optional bearer token adds personal mastery overlays.
+Question listing and learner history use `page` (starting at 1) and `page_size`
+(1–100), returning `{items, total, page, page_size}`. Public questions omit
+answer keys, rubrics, solutions, and hidden tests. Calling the separate
+`/questions/{question_id}/solutions` route is an explicit reveal action;
+clients must submit `solution_revealed=true` after revealing a solution.
+
+Register/login return `{access_token, token_type, user}`. Assessment creation
+returns `{assessment, current_question, decision}`. Submit only the current
+question; a session accepts one pending attempt at a time. Use a fresh
+`idempotency_key` for each submission, reusing it when retrying the same HTTP
+request. Keys are internally hashed with a user namespace to fit the existing
+schema's global unique constraint. Repeated submissions return the stored
+analysis, mastery delta, and next decision without another LLM operation.
+
+Attempts commit `status=received` and `execution_status=not_run` before analysis.
+The assessment is `awaiting_analysis` while a submission is pending. Provider
+or validation failures return HTTP 200 with `analysis=null`, `retryable=true`,
+and a safe fallback message, preserving the attempt as `analysis_failed`.
+`POST /attempts/{attempt_id}/retry` claims that same row for reanalysis. Successful
+completion atomically saves analysis, mastery, the next decision, and an
+evaluation event. A null next question marks the assessment complete.
+
+The single Groq adapter uses strict structured output and a 30-second timeout.
+It makes at most three transport attempts (initial call plus two retries),
+including malformed-output retries, with SDK retries disabled to prevent
+multiplication. Its dependency can be overridden using `get_llm_client`.
+Tests use a fake analysis dependency and an in-memory HTTP transport; no test
+contacts a live LLM. Learner code is never executed.
+
+Taxonomy validation discards and records unknown IDs. Feedback and adaptive
+interventions use validated confidence and supporting evidence; insufficient
+evidence leaves mastery unchanged. Control sessions expose correctness-only
+analysis and feedback, use fixed question-ID order, and suppress misconception
+details in learner history/progress. API errors consistently return
+`{code, message, request_id, field_errors}` without validation inputs or traces.
+
+Tests cover SQLite integration. Live Groq availability and PostgreSQL runtime
+behavior require separate environment-specific verification.

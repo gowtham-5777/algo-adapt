@@ -66,7 +66,7 @@ def unique_ids(rows, key):
     return set(ids)
 
 
-def seed_db(db, approve_mvp=False, data_dir=None):
+def seed_db(db, approve_mvp=False, data_dir=None, create_demo=True):
     """Caller owns transaction/commit. Invalid source rolls back atomically."""
     data_dir = Path(data_dir or ROOT_DIR / "data/processed/algo_adapt")
     tree = Curriculum.model_validate_json((data_dir / "curriculum_tree.json").read_text(encoding="utf-8"))
@@ -132,7 +132,7 @@ def seed_db(db, approve_mvp=False, data_dir=None):
                 upsert(db, QuestionSolution, dict(solution, id=stable_id("solution", aid, solution["language"]), approach_id=aid))
         for order, case in enumerate(cases, 1):
             upsert(db, QuestionTestCase, dict(case, id=stable_id("test", qid, order), question_id=qid))
-    if db.scalar(select(User).where(User.email == "demo@algoadapt.dev")) is None:
+    if create_demo and db.scalar(select(User).where(User.email == "demo@algoadapt.dev")) is None:
         db.add(User(email="demo@algoadapt.dev", full_name="Demo Learner",
                     password_hash=bcrypt.hashpw(b"DemoPass123!", bcrypt.gensalt()).decode()))
     db.flush()
@@ -141,9 +141,10 @@ def seed_db(db, approve_mvp=False, data_dir=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--approve-mvp", action="store_true")
+    parser.add_argument("--no-demo", action="store_true", help="Skip the local demo login on hosted databases")
     args = parser.parse_args()
     with SessionLocal.begin() as db:
-        seed_db(db, approve_mvp=args.approve_mvp)
+        seed_db(db, approve_mvp=args.approve_mvp, create_demo=not args.no_demo)
     print("Catalog synchronized successfully; learner history preserved.")
 
 
