@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { WarmCode } from "./studio/WarmCode";
 
 function inline(text) {
   return text
@@ -15,16 +16,14 @@ function inline(text) {
 }
 
 // Render the bank's prose and code fences as React text, never executable HTML.
-export default function Statement({ text }) {
+export default function Statement({ text, warm = false }) {
   const normalized = String(text || "").replaceAll("\\n", "\n");
   return (
     <div className="statement">
       {normalized.split(/```/g).map((part, index) => {
         if (index % 2)
           return (
-            <pre className="code-block" key={index}>
-              {part.replace(/^(python|java|cpp|c\+\+|text)?\n/, "")}
-            </pre>
+            warm ? <WarmCode key={index} code={part.replace(/^(python|java|cpp|c\+\+|text)?\n/, "")} /> : <pre className="code-block" key={index}>{part.replace(/^(python|java|cpp|c\+\+|text)?\n/, "")}</pre>
           );
         return (
           <div key={index}>

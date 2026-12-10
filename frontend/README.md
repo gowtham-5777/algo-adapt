@@ -17,7 +17,7 @@ The FastAPI service and its seeded database must be available. Demo sign-in uses
 - `/questions`: searchable question bank with difficulty, topic, and type filters.
 - `/progress`: topic rollups, recurring candidates, mastery explanation.
 - `/history`: searchable audit history and attempt inspector.
-- `/assess/:assessmentId`: persisted session and current-question preview. Answer submission and Monaco editing are intentionally Phase 3B.
+- `/assess/:assessmentId`: split-screen assessment studio with Monaco, type-aware responses, progressive guidance, reference approaches, analysis recovery, and deterministic mastery/controller feedback.
 
 Deployment hosting must rewrite client routes to `index.html`.
 
@@ -39,6 +39,18 @@ At larger history volumes, server-side search and enriched history/candidate res
 - `npm run build` — production build.
 - `npm run lint` — Oxlint.
 - With Vite running, from the repository root: `node frontend/tests/phase3a.mjs`.
+- Studio contract and browser checks: `node frontend/tests/studio.mjs` (Vite must be running).
+
+## Assessment studio contracts
+
+- Requests use the existing `/api/v1/attempts`, attempt detail/retry, assessment detail, and question solutions routes. No backend changes are required.
+- A question slot freezes its UUID and exact request payload before submission. Network recovery replays that payload; advancing creates a new slot. Drafts, reveal state, and pending payloads are stored in tab-scoped session storage under the authenticated user's ID. Pending server attempts are recovered through existing history/detail routes after a reload. Browser storage being disabled prevents local draft recovery, but server-persisted attempts remain recoverable.
+- Only `analysis_failed` attempts use the retry endpoint. A `received` attempt offers a status refresh. The submission workflow indicator is descriptive, not fabricated server progress.
+- Public question responses withhold hints. The two pre-submission prompts are explicitly general guidance derived from the concept path. Analysis `next_hint` appears only in adaptive mode.
+- The API exposes validated misconception IDs and evidence, but no misconception labels. The studio displays the ID and explains that limitation. Nullable latency and token fields are shown as not reported; control mode's withheld diagnosis is never inferred.
+- Solution reveal before submission contributes zero evidence weight. The existing backend still includes that eligible attempt in its rolling window and may recalculate older evidence. The UI displays actual immutable before/after values rather than promising an unchanged score.
+- Monaco uses `@monaco-editor/react` with the installed editor assets served locally by Vite and copied into production output. No CDN access is needed. No learner code is executed.
+- The studio suite exercises all five question types, exact network replay, failed-attempt reload/retry, pending-status refresh, hints, solution reveal, all feedback branches, theme switching, completion, and mobile layout. It uses contract fixtures, not live Groq or learner records.
 
 Browser checks use Playwright from the repository's existing dev dependencies and API-contract fixtures derived from the curriculum/question bank. They exercise theme persistence, demo auth, assessment payloads, search, map/list inspection, no-question states, remediation, history details, mobile width, and stale-session cleanup. Google Fonts requests are stubbed for offline tests. Screenshots go to ignored `frontend/test-results/`.
 

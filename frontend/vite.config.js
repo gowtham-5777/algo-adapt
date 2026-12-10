@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { functionBaseUrl } from "@neon/env";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { monacoAssets } from "./monacoAssets.js";
 
 export default defineConfig(({ mode }) => {
   const root = fileURLToPath(new URL("..", import.meta.url));
@@ -17,7 +18,7 @@ export default defineConfig(({ mode }) => {
         : "",
   };
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), monacoAssets()],
     build: {
       rolldownOptions: {
         onwarn(warning, defaultHandler) {
