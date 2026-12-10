@@ -10,6 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@neon/auth": "^0.8.2",
+    "@neon/realtime": "^0.2.3",
+    "@neon/realtime-react": "^0.2.0",
     "@xyflow/react": "^13.0.3",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
