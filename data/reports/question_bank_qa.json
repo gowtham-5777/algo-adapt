@@ -1,26 +1,32 @@
 {
   "total_topics_in_tree": 16,
   "total_concepts_in_tree": 163,
-  "total_questions": 42,
-  "total_misconceptions": 84,
-  "total_code_solutions": 252,
-  "total_test_cases": 126,
+  "total_questions": 101,
+  "total_misconceptions": 199,
+  "total_code_solutions": 606,
+  "total_test_cases": 303,
   "questions_by_topic": {
     "TOP-ARRAY": 14,
     "TOP-STRING": 14,
-    "TOP-HASHMAP": 14
+    "TOP-HASHMAP": 14,
+    "TOP-STACK": 9,
+    "TOP-QUEUE": 4,
+    "TOP-LINKEDLIST": 6,
+    "TOP-TREES": 14,
+    "TOP-RECURSION": 20,
+    "TOP-HEAP": 6
   },
   "questions_by_type": {
-    "coding": 15,
-    "bug_identification": 9,
-    "code_tracing": 6,
-    "mcq": 9,
-    "short_answer": 3
+    "coding": 33,
+    "bug_identification": 21,
+    "code_tracing": 17,
+    "mcq": 21,
+    "short_answer": 9
   },
   "questions_by_difficulty": {
-    "easy": 21,
-    "medium": 15,
-    "hard": 6
+    "easy": 49,
+    "medium": 39,
+    "hard": 13
   },
   "duplicate_titles": [
     "trace the output of a hashmap-based frequency counter"
