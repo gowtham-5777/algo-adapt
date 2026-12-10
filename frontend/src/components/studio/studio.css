@@ -20,7 +20,7 @@
 .studio-pane-content h1 { font-size: clamp(23px, 2vw, 30px); margin-bottom: 24px; }
 .studio-pane-content h2 { font-size: 18px; margin-top: 24px; }
 .studio-pane-content .statement { margin-bottom: 28px; }
-.studio-pane-content .statement p { font-size: 14px; line-height: 1.85; }
+.studio-pane-content .statement p { font-size: 16px; line-height: var(--line-readable); }
 .studio-pane-content .statement p code { color: var(--syn-keyword); background: var(--bg-surface-hover); padding: 2px 4px; border-radius: 3px; }
 .studio-terminal { background: var(--bg-terminal); border: 1px solid var(--border-subtle); border-radius: 7px; padding: 15px; margin: 14px 0; overflow-wrap: anywhere; }
 .studio-terminal small { margin-top: 12px; }
@@ -32,7 +32,7 @@
 .studio-help { font-size: 12px; margin-top: 18px; }
 .studio-spaced { margin-top: 20px; }
 .studio-code { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 18px; white-space: pre; overflow: auto; tab-size: 4; }
-.studio-code code { font: 12px/1.8 "JetBrains Mono", monospace; }
+.studio-code code { font: var(--font-code)/var(--line-readable) "JetBrains Mono", monospace; }
 .syn-comment { color: var(--syn-comment); font-style: italic; }.syn-string { color: var(--syn-string); }.syn-number { color: var(--syn-number); }.syn-keyword { color: var(--syn-keyword); }
 .studio-editor-toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border-subtle); font-size: 12px; }
 .studio-editor-toolbar button { padding: 5px 9px; }
@@ -41,7 +41,7 @@
 .studio-reasoning { border-top: 1px solid var(--border-subtle); }
 .studio-written label, .studio-reasoning label { display: block; font-weight: 600; margin-bottom: 10px; font-size: 12px; }
 .studio-reasoning label span { color: var(--text-secondary); font-weight: 400; }
-.assessment-studio textarea { display: block; width: 100%; resize: vertical; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 13px; font-size: 14px; line-height: 1.7; margin-bottom: 8px; }
+.assessment-studio textarea { display: block; width: 100%; resize: vertical; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 13px; font-size: var(--font-readable); line-height: var(--line-readable); margin-bottom: 8px; }
 .assessment-studio textarea:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 2px; }
 .assessment-studio textarea::placeholder { color: var(--text-muted); }
 .studio-options { border: 0; margin: 0; padding: 24px; min-width: 0; }
@@ -70,3 +70,12 @@
 @media (max-width: 1050px) { .studio-split { grid-template-columns: minmax(0, 1fr); }.studio-left, .studio-right { max-height: none; overflow: visible; }.studio-header-right { margin-left: 0; }.studio-tabs { position: static; }.studio-submit { bottom: 0; } }
 @media (max-width: 600px) { .studio-pane-content, .studio-feedback { padding: 18px; }.studio-tabs { padding: 0 4px; }.studio-tabs button { font-size: 11px; padding: 14px 7px; }.studio-topbar { gap: 12px; }.studio-header-right { gap: 12px; }.studio-submit { flex-wrap: wrap; }.studio-option { padding: 12px; }.studio-lock { padding: 18px; } }
 @media (max-width: 600px) { .studio-popover { position: static; width: 100%; margin-top: 8px; }.studio-decision[open] { flex-basis: 100%; } }
+
+.studio-diagnosis.pass { background: var(--verdict-pass-soft); border-left: 3px solid var(--verdict-pass); }
+.studio-diagnosis.pass h3 { color: var(--verdict-pass); }
+.studio-misconception-label { font-size: 16px; font-weight: 600; margin: 14px 0 8px; }
+.studio-diagnosis p, .studio-card p, .studio-pane-content > p {
+  font-size: var(--font-readable); line-height: var(--line-readable);
+}
+.studio-written label, .studio-reasoning label, .studio-confidence { font-size: var(--font-label); }
+.studio-test-value { font-family: "JetBrains Mono", monospace; font-size: var(--font-code); line-height: var(--line-readable); }

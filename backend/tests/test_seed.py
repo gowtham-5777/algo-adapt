@@ -22,12 +22,17 @@ def counts(db):
     return {table.name: db.scalar(select(func.count()).select_from(table)) for table in Base.metadata.sorted_tables}
 
 
-def test_double_seed_preserves_history_and_children(db):
+def test_double_seed_preserves_history_and_children(db, source_bank):
     seed_db(db, approve_mvp=True)
     db.commit()
-    expected = {Topic: 16, Concept: 163, Question: 42, QuestionApproach: 84,
-                QuestionSolution: 252, QuestionTestCase: 126, Misconception: 84,
-                Licence: 2, DatasetSource: 2}
+    questions = source_bank["questions"]
+    approaches = [a for q in questions for a in q["approaches"]]
+    expected = {Topic: 16, Concept: 163, Question: len(questions),
+                QuestionApproach: len(approaches),
+                QuestionSolution: sum(len(a["solutions"]) for a in approaches),
+                QuestionTestCase: sum(len(q["test_cases"]) for q in questions),
+                Misconception: len(source_bank["misconceptions"]),
+                Licence: len(source_bank["licences"]), DatasetSource: len(source_bank["dataset_sources"])}
     for model, count in expected.items():
         assert db.scalar(select(func.count()).select_from(model)) == count
     assert db.scalar(select(func.count()).select_from(Concept).where(Concept.is_leaf.is_(True))) == 126

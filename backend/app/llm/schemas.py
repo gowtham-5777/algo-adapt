@@ -6,6 +6,20 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
 
 
+class AnalysisTelemetry(StrictModel):
+    latency_ms: int | None = Field(None, ge=0)
+    prompt_tokens: int | None = Field(None, ge=0)
+    completion_tokens: int | None = Field(None, ge=0)
+
+
+class AnalysisResult(dict):
+    """Keep provider telemetry separate from the model-authored JSON contract."""
+
+    def __init__(self, output: dict, telemetry: AnalysisTelemetry):
+        super().__init__(output)
+        self.telemetry = telemetry
+
+
 class Evidence(StrictModel):
     kind: str
     reference: str

@@ -1,4 +1,8 @@
 :root {
+  --font-readable: 15px;
+  --font-label: 14px;
+  --font-code: 13.5px;
+  --line-readable: 1.65;
   --bg-canvas: #f5f2eb;
   --bg-surface: #faf8f5;
   --bg-surface-hover: #f2ede4;
@@ -37,7 +41,7 @@
   --border-strong: #473f37;
   --text-primary: #f3efe6;
   --text-secondary: #a89f91;
-  --text-muted: #7d7469;
+  --text-muted: #a3988b;
   --accent-primary: #e86f4a;
   --accent-primary-hover: #f2815e;
   --accent-primary-soft: rgba(232, 111, 74, 0.16);
@@ -54,7 +58,7 @@
   --syn-function: #6ec1e4;
   --syn-type: #e5b567;
   --syn-number: #e09f7d;
-  --syn-comment: #7d7368;
+  --syn-comment: #a3988b;
   --syn-operator: #a89f91;
   color-scheme: dark;
 }

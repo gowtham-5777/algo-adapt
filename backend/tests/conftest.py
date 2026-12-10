@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -6,8 +7,13 @@ from alembic.config import Config
 from pydantic import SecretStr
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
+from app.core.config import ROOT_DIR, settings
 from app.db.session import make_engine
+
+
+@pytest.fixture
+def source_bank():
+    return json.loads((ROOT_DIR / "data/processed/algo_adapt/question_bank.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture

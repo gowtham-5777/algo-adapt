@@ -6,8 +6,8 @@ body {
   background: var(--bg-canvas);
   color: var(--text-primary);
   font-family: Inter, sans-serif;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--font-readable);
+  line-height: var(--line-readable);
 }
 button,
 input,
@@ -1648,4 +1648,20 @@ blockquote {
     scroll-behavior: auto !important;
     transition: none !important;
   }
+}
+
+/* Shared editorial sizing for Dashboard, Mind Map, History and inspectors. */
+.sidebar nav a, table, th, td small, td .text-link, td .badge,
+.map-node > strong, .map-node small, .tree-item, .tree-item small,
+.kpi > p, .kpi small, .attempt-feed h3, .attempt-feed p, .row-meta {
+  font-size: var(--font-label);
+}
+.hero-banner p:not(.eyebrow), .drawer p, .statement {
+  font-size: var(--font-readable);
+  line-height: var(--line-readable);
+}
+pre, code, td code, .attempt-feed code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: var(--font-code);
+  line-height: var(--line-readable);
 }

@@ -1,10 +1,13 @@
 import Statement from "../Statement";
-const display = (value) => typeof value === "string" ? value : JSON.stringify(value, null, 2);
+export function formatMultiline(value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  return text?.replace(/\\r\\n|\\n/g, "\n");
+}
 export function TestCases({ cases = [], unlocked = false }) {
   const visible = cases.filter((item) => unlocked || !item.is_hidden);
   return <div className="studio-tests">{visible.map((item, index) => <article className="studio-terminal" key={item.id || index}>
     <div className="studio-row"><strong>Case {index + 1}</strong><span className="studio-tag">{item.edge_case_tag || "example"}</span>{item.is_hidden && <span className="studio-tag">Hidden · unlocked</span>}</div>
-    <small>Input</small><pre>{display(item.input_data)}</pre><small>Expected Output</small><pre>{display(item.expected_output)}</pre>
+    <small>Input</small><pre className="whitespace-pre-wrap font-mono studio-test-value">{formatMultiline(item.input_data)}</pre><small>Expected Output</small><pre className="whitespace-pre-wrap font-mono studio-test-value">{formatMultiline(item.expected_output)}</pre>
   </article>)}{!visible.length && <p>No visible test cases are provided for this question.</p>}</div>;
 }
 export default function ProblemPane({ question }) {

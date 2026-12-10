@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { ThemeToggle } from "../ui";
 import { pathText, types, pretty } from "../../lib/data";
 const explanations = {
   REMEDIATE_MISCONCEPTION: "Practice targets a validated high-confidence misconception candidate from your previous response.",
@@ -23,6 +22,6 @@ export default function StudioHeader({ question, mode, decision, elapsed, hints,
   return <header className="studio-topbar">
     <div className="studio-header-left"><Link to="/dashboard">← Exit</Link><span className="studio-path" title={pathText(question.concept_path)}>{pathText(question.concept_path)}</span><span className="studio-tag">{question.difficulty}</span><span className="studio-tag">{types[question.question_type]}</span></div>
     <div className="studio-header-center"><span className="studio-tag">{mode === "control_static" ? "Control Static" : "Adaptive AI"}</span><DecisionPill decision={decision} /></div>
-    <div className="studio-header-right"><time aria-label="Elapsed time">{String(Math.floor(elapsed / 60)).padStart(2, "0")}:{String(elapsed % 60).padStart(2, "0")}</time><span>Hints: {hints}</span><ThemeToggle /><span>Attempt #{number}</span></div>
+    <div className="studio-header-right"><time aria-label="Elapsed time">{String(Math.floor(elapsed / 60)).padStart(2, "0")}:{String(elapsed % 60).padStart(2, "0")}</time><span>Hints: {hints}</span><span>Attempt #{number}</span></div>
   </header>;
 }

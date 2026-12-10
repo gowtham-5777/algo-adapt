@@ -9,7 +9,7 @@ export function registerAlgoAdaptMonacoThemes(monaco) {
     [
       "algoadapt-roasted-espresso",
       "vs-dark",
-      ["F08A65", "86C79A", "6EC1E4", "E5B567", "E09F7D", "7D7368", "A89F91"],
+      ["F08A65", "86C79A", "6EC1E4", "E5B567", "E09F7D", "A3988B", "A89F91"],
       ["#211D19", "#F3EFE6", "#332D27", "#E86F4A", "#2A2520", "#473F37"],
     ],
   ])

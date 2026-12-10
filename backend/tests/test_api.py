@@ -12,8 +12,9 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.session import get_db
 from app.llm.client import get_llm_client
+from app.llm.schemas import AnalysisResult, AnalysisTelemetry
 from app.main import app
-from app.models import Attempt, AttemptAnalysis, Concept, EvaluationEvent, LearnerMastery, Question
+from app.models import Attempt, AttemptAnalysis, Concept, EvaluationEvent, LearnerMastery, Misconception, Question
 from scripts.seed_db import seed_db
 
 
@@ -136,14 +137,15 @@ def flatten(nodes):
         yield from flatten(node["concepts"])
 
 
-def test_curriculum_questions_and_solutions(api, db):
+def test_curriculum_questions_and_solutions(api, db, source_bank):
     client, fake = api
     topics = client.get("/api/v1/curriculum/tree").json()
     assert len(topics) == 16
     nodes = list(flatten([c for t in topics for c in t["concepts"]]))
     assert len(nodes) == 163
     assert sum(n["is_leaf"] for n in nodes) == 126
-    assert sum(n["question_count"] for n in nodes if n["parent_concept_id"] is None) == 42
+    question_count = len(source_bank["questions"])
+    assert sum(n["question_count"] for n in nodes if n["parent_concept_id"] is None) == question_count
     assert all("mastery_score" not in n for n in nodes)
     headers = register(client)
     overlay = client.get("/api/v1/curriculum/tree", headers=headers).json()
@@ -151,7 +153,7 @@ def test_curriculum_questions_and_solutions(api, db):
     assert len(client.get("/api/v1/curriculum/topics").json()) == 16
     assert client.get(f'/api/v1/curriculum/topics/{topics[0]["topic_id"]}/concepts').status_code == 200
     page = client.get("/api/v1/questions?page_size=2").json()
-    assert page["total"] == 42 and len(page["items"]) == 2
+    assert page["total"] == question_count and len(page["items"]) == 2
     question = page["items"][0]
     qid = question["question_id"]
     detail = client.get(f"/api/v1/questions/{qid}").json()
@@ -277,7 +279,8 @@ def test_control_static_correctness_only(api, db):
     result = submit(client, headers, session).json()
     assert result["next_decision"]["reason_code"] == "CONTROL_FIXED_NEXT"
     assert result["feedback_displayed"] == "Correct."
-    assert result["analysis"] == {"correctness": "correct", "correctness_score": 1.}
+    assert result["analysis"] == {"correctness": "correct", "correctness_score": 1.,
+                                  "latency_ms": None, "prompt_tokens": None, "completion_tokens": None}
     ids = list(db.scalars(select(Question.question_id).order_by(Question.question_id)))
     assert session["current_question"]["question_id"] == ids[0] and result["next_question"]["question_id"] == ids[1]
     assert client.get("/api/v1/learners/me/history", headers=headers).json()["items"][0]["candidate_misconceptions"] == []
@@ -308,3 +311,41 @@ def test_revealed_solution_zero_weight_and_wrong_question(api, db):
     result = submit(client, headers, session, solution_revealed=True).json()
     assert result["mastery_update"]["after"]["effective_evidence"] == 0
     assert result["mastery_update"]["after"]["mastery_score"] == .5
+
+
+@pytest.mark.parametrize("retry_failed", [False, True])
+@pytest.mark.parametrize("mode", ["adaptive", "control_static"])
+def test_attempt_telemetry_and_labels(api, db, retry_failed, mode):
+    client, fake = api
+    headers = register(client)
+    session = start(client, headers, mode=mode)
+    question = db.get(Question, session["current_question"]["question_id"])
+    mid = question.misconception_ids_json[0]
+    telemetry = AnalysisTelemetry(latency_ms=842, prompt_tokens=123, completion_tokens=45)
+    fake.result = AnalysisResult(output(misconception_candidates=[candidate(mid)]), telemetry)
+    if retry_failed:
+        fake.error = TimeoutError()
+        failed = submit(client, headers, session).json()
+        assert failed["analysis"] is None
+        fake.error = None
+        response = client.post(f'/api/v1/attempts/{failed["attempt"]["attempt_id"]}/retry', headers=headers)
+    else:
+        response = submit(client, headers, session)
+    assert response.status_code == 200
+    result = response.json()
+    tid = result["attempt"]["attempt_id"]
+    stored = db.scalar(select(AttemptAnalysis).where(AttemptAnalysis.attempt_id == tid))
+    for key, value in telemetry.model_dump().items():
+        assert result["analysis"][key] == value == getattr(stored, key)
+    if mode == "adaptive":
+        candidates = result["analysis"]["candidate_misconceptions"]
+        assert candidates == result["analysis"]["candidate_misconceptions_json"]
+        assert candidates[0]["label"] == db.get(Misconception, mid).label
+        assert candidates[0]["misconception_id"] == mid
+    else:
+        assert "candidate_misconceptions" not in result["analysis"]
+        assert "next_hint" not in result["analysis"]
+    assert client.get(f'/api/v1/attempts/{tid}', headers=headers).json() == result
+    assert client.post(f'/api/v1/attempts/{tid}/retry', headers=headers).json() == result
+    assert submit(client, headers, session).json() == result
+    assert fake.calls == (2 if retry_failed else 1)

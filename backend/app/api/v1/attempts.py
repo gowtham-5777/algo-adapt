@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.core.security import get_current_user
 from app.db.session import get_db
 from app.llm.client import PROMPT_VERSION, get_llm_client
+from app.llm.schemas import AnalysisResult, AnalysisTelemetry
 from app.models import (AdaptiveDecision, Assessment, Attempt, AttemptAnalysis, EvaluationEvent,
                         Misconception, Question, QuestionApproach)
 from app.services.analysis_validator import validate_analysis
@@ -44,8 +45,16 @@ def stored_result(db, attempt):
     output = record(analysis, ("raw_response_json",))
     if analysis:
         output["reasoning_summary"] = analysis.raw_response_json.get("reasoning_summary", "")
+        ids = [c["misconception_id"] for c in analysis.candidate_misconceptions_json]
+        labels = dict(db.execute(select(Misconception.misconception_id, Misconception.label)
+                                 .where(Misconception.misconception_id.in_(ids))).all())
+        output["candidate_misconceptions_json"] = [
+            c | {"label": labels.get(c["misconception_id"])}
+            for c in analysis.candidate_misconceptions_json]
+        output["candidate_misconceptions"] = output["candidate_misconceptions_json"]
     if analysis and assessment.mode == "control_static":
-        output = {"correctness": analysis.correctness, "correctness_score": analysis.correctness_score}
+        output = {key: output[key] for key in (
+            "correctness", "correctness_score", "latency_ms", "prompt_tokens", "completion_tokens")}
     result = {"attempt": record(attempt, ("idempotency_key",)), "analysis": output,
               "feedback_displayed": analysis.selected_feedback if analysis else None,
               "next_decision": decision_record(decision), "next_question": public_question(db,
@@ -81,6 +90,7 @@ def analyze_attempt(db, attempt, llm):
             allowed_misconceptions=[{key: getattr(m, key) for key in (
                 "misconception_id", "label", "definition", "evidence_required", "counter_evidence")} for m in allowed])
         validated = validate_analysis(raw, {m.misconception_id for m in allowed})
+        telemetry = raw.telemetry if isinstance(raw, AnalysisResult) else AnalysisTelemetry()
     except Exception:
         # Provider and validation exceptions may contain learner text/secrets; never echo or log them.
         db.rollback()
@@ -96,7 +106,8 @@ def analyze_attempt(db, attempt, llm):
         candidate_misconceptions_json=validated.candidates, rejected_misconception_ids_json=validated.rejected_ids,
         confidence=validated.confidence, insufficient_evidence=output.insufficient_evidence,
         targeted_feedback=output.targeted_misconception_feedback, neutral_feedback=output.neutral_corrective_feedback,
-        selected_feedback=feedback, next_hint=output.next_hint, raw_response_json=output.model_dump(), validation_status="valid")
+        selected_feedback=feedback, next_hint=output.next_hint, raw_response_json=output.model_dump(),
+        validation_status="valid", **telemetry.model_dump())
     before = mastery_record(db, attempt.user_id, question.concept_id)
     db.add(analysis)
     db.flush()
