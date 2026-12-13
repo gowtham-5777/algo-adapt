@@ -67,9 +67,9 @@ try {
   await page.reload();
   await visible(page.getByRole("button", { name: "Retry AI Analysis", exact: true }));
   await page.getByRole("button", { name: "Retry AI Analysis", exact: true }).click();
-  await visible(page.getByRole("heading", { name: "High-Confidence Misconception Candidate", exact: true }));
+  await visible(page.getByRole("heading", { name: "Concept Gap Identified", exact: true }));
   await page.getByRole("button", { name: "View All Approaches (Py / Java / C++)", exact: true }).click();
-  await visible(page.getByText("Hidden · unlocked", { exact: true }));
+  await visible(page.getByText("Extra Case", { exact: true }));
   await page.getByRole("button", { name: "Java", exact: true }).click();
   await visible(page.getByText("return total;", { exact: true }));
   await page.screenshot({ path: "frontend/test-results/studio-feedback-light.png", fullPage: true });
@@ -80,10 +80,10 @@ try {
   await page.getByRole("tab", { name: "Solutions & Approaches", exact: true }).click();
   await page.getByRole("button", { name: "Reveal Reference Solutions", exact: true }).click();
   await page.getByRole("button", { name: "Confirm Reveal Solutions", exact: true }).click();
-  await visible(page.getByText("Hidden · unlocked", { exact: true }));
+  await visible(page.getByText("Extra Case", { exact: true }));
   await page.getByLabel("Your answer", { exact: true }).fill("The invariant holds.");
   await page.getByRole("button", { name: "Submit Response", exact: true }).click();
-  await visible(page.getByRole("heading", { name: "Insufficient Evidence — Responsible Abstention", exact: true }));
+  await visible(page.getByRole("heading", { name: "Need a Bit More Context", exact: true }));
   assert.equal(submissions.at(-1).solution_revealed, true);
   assert.equal(submissions.at(-1).hint_level, 0);
   assert.notEqual(submissions.at(-1).idempotency_key, submissions[0].idempotency_key);
@@ -97,7 +97,7 @@ try {
   await page.getByRole("button", { name: "Switch to Roasted Espresso" }).last().click();
   await page.screenshot({ path: "frontend/test-results/studio-editor-dark.png", fullPage: true });
   await page.getByRole("button", { name: "Submit Response", exact: true }).click();
-  await visible(page.getByRole("heading", { name: "Possible Misconception — Clarifying Follow-Up", exact: true }));
+  await visible(page.getByRole("heading", { name: "Possible Concept Gap — Double-Check", exact: true }));
   assert.equal(submissions.at(-1).selected_language, "cpp");
   assert.equal(submissions.at(-1).response_type, "code");
   await visible(page.getByRole("heading", { name: "Good work. Let it settle.", exact: true }));
@@ -110,7 +110,7 @@ try {
   await visible(page.getByRole("heading", { name: "Question one", exact: true }));
   await page.getByRole("radio", { name: /A/ }).check();
   await page.getByRole("button", { name: "Submit Response", exact: true }).click();
-  await visible(page.getByRole("heading", { name: "Control Baseline (Correctness-Only)", exact: true }));
+  await visible(page.getByRole("heading", { name: "Standard Practice Mode", exact: true }));
   assert.equal(await page.getByText("M-BOUNDARY", { exact: true }).count(), 0);
   for (const type of ["code_tracing", "bug_identification"]) {
     await page.evaluate(() => sessionStorage.clear());
@@ -125,7 +125,7 @@ try {
       await page.keyboard.type("return values[-1]");
     }
     await page.getByRole("button", { name: "Submit Response", exact: true }).click();
-    await visible(page.getByRole("heading", { name: "Control Baseline (Correctness-Only)", exact: true }));
+    await visible(page.getByRole("heading", { name: "Standard Practice Mode", exact: true }));
     assert.equal(submissions.at(-1).response_type, type === "code_tracing" ? "text" : "code");
   }
   await page.evaluate(() => sessionStorage.clear());
@@ -135,7 +135,7 @@ try {
   assert.equal(await page.getByRole("button", { name: "Retry AI Analysis", exact: true }).count(), 0);
   last = analyzed(last.attempt);
   await page.getByRole("button", { name: "Check Analysis Status", exact: true }).click();
-  await visible(page.getByRole("heading", { name: "Control Baseline (Correctness-Only)", exact: true }));
+  await visible(page.getByRole("heading", { name: "Standard Practice Mode", exact: true }));
   assert.deepEqual(errors, []);
   console.log("PASS: all input families, real Monaco, hints, reveal penalty, exact idempotent replay, failed-attempt reload/retry, high/medium/abstention/control feedback, next-slot reset, completion, dark theme, mobile width; no browser exceptions.");
 } finally { await browser.close(); }

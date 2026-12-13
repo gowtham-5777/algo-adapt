@@ -14,7 +14,7 @@ import { Network, List, Search } from "lucide-react";
 import { api } from "../services/api";
 import { useTheme } from "../context/contexts";
 import { Resource, Drawer, StartButton, Meter } from "../components/ui";
-import { flattenTree, pretty, percent } from "../lib/data";
+import { flattenTree, statusLabel, percent } from "../lib/data";
 import { useResource } from "../hooks/useResource";
 const statuses = [
   "not_assessed",
@@ -33,9 +33,9 @@ function ConceptNode({ data }) {
         <span className="badge">{data.question_count} Qs</span>
         <span
           className={`mastery-dot status-${data.status}`}
-          title={pretty(data.status)}
+          title={statusLabel(data.status)}
         />
-        <small>{pretty(data.status)}</small>
+        <small>{statusLabel(data.status)}</small>
       </div>
       <Handle type="source" position={Position.Right} />
     </div>
@@ -109,7 +109,7 @@ function TreeList({ nodes, onSelect, search }) {
             >
               <span>{n.name}</span>
               <span className="badge">{n.question_count} Qs</span>
-              <small>{pretty(n.mastery_status || "not_assessed")}</small>
+              <small>{statusLabel(n.mastery_status || "not_assessed")}</small>
             </button>
             {n.concepts?.length > 0 && (
               <TreeList
@@ -189,7 +189,7 @@ function Roadmap({ tree, progress }) {
           {statuses.map((s) => (
             <span key={s}>
               <i className={`mastery-dot status-${s}`} />
-              {pretty(s)}
+              {statusLabel(s)}
             </span>
           ))}
         </div>
@@ -241,7 +241,7 @@ function Roadmap({ tree, progress }) {
                   ["β", mastery?.beta?.toFixed(2) || "2.00"],
                   ["N_eff", mastery?.effective_evidence?.toFixed(2) || "0.00"],
                   ["Eligible attempts", mastery?.eligible_attempts || 0],
-                  ["Status", pretty(mastery?.status || "not_assessed")],
+                  ["Status", statusLabel(mastery?.status || "not_assessed")],
                 ].map(([k, v]) => (
                   <div key={k}>
                     <small>{k}</small>

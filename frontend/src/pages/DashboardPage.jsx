@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { api } from "../services/api";
 import { useAuth } from "../context/contexts";
 import { Resource, StartButton, Meter, Verdict } from "../components/ui";
-import { flattenTree, percent, pretty } from "../lib/data";
+import { flattenTree, percent, statusLabel, reasonLabel } from "../lib/data";
 import { useResource } from "../hooks/useResource";
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -114,7 +114,7 @@ export default function DashboardPage() {
                               ?.name || m.concept_id}
                           </Link>
                           <div className="row-meta">
-                            <span>{pretty(m.status)}</span>
+                            <span>{statusLabel(m.status)}</span>
                             <span>{percent(m.mastery_score)}</span>
                           </div>
                           <Meter value={m.mastery_score} />
@@ -153,7 +153,7 @@ export default function DashboardPage() {
                             .join(", ") || "No candidate assigned"}
                         </p>
                         <code>
-                          {a.reason_codes.join(" · ") || "Awaiting decision"}
+                          {a.reason_codes.map(reasonLabel).join(" · ") || "Awaiting decision"}
                         </code>
                       </Link>
                     ))

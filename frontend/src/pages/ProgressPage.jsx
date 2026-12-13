@@ -154,33 +154,6 @@ export default function ProgressPage() {
                   </div>
                 )}
               </section>
-              <details className="card formula">
-                <summary>How Beta-Bernoulli Mastery Works</summary>
-                <p>
-                  Start with α₀ = 2 and β₀ = 2. Unassessed concepts remain
-                  not_assessed.
-                </p>
-                <pre>
-                  α = 2 + Σ(wᵢ × sᵢ)\nβ = 2 + Σ(wᵢ × (1 − sᵢ))\nmastery = α / (α
-                  + β) · N_eff = Σwᵢ\nwᵢ = min(1.2, dᵢ × hᵢ × rᵢ)
-                </pre>
-                <p>
-                  Difficulty dᵢ: easy 0.8 · medium 1.0 · hard 1.2. Hint factor
-                  hᵢ: none 1.0 · one 0.85 · two or more 0.70 · solution revealed
-                  0.0. Recency rᵢ = 0.90^(k − i), across the latest 10 eligible
-                  attempts.
-                </p>
-                <p>
-                  Invalid analyses and insufficient evidence are excluded. Below
-                  40%: needs support; 40–69%: developing; 70–84%: proficient.
-                </p>
-                <p>
-                  A mastery candidate requires at least 85%, N_eff ≥ 4.0, and 5
-                  eligible attempts. Confirmed mastery also requires at least 2
-                  question types and scores ≥ 0.8 on the last 2 eligible
-                  attempts.
-                </p>
-              </details>
             </>
           );
         }}

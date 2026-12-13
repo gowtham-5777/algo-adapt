@@ -1,22 +1,20 @@
 import { Link } from "react-router-dom";
-import { pathText, types, pretty } from "../../lib/data";
+import { pathText, types, reasonLabel } from "../../lib/data";
 const explanations = {
-  REMEDIATE_MISCONCEPTION: "Practice targets a validated high-confidence misconception candidate from your previous response.",
-  CLARIFY_REASONING: "More reasoning is needed to distinguish a possible misconception from insufficient evidence.",
-  REVISIT_PREREQUISITE: "The controller selected an available prerequisite whose mastery is below 70%.",
+  REMEDIATE_MISCONCEPTION: "Review the concept gap highlighted in your last answer.",
+  CLARIFY_REASONING: "Explain your thinking to help identify where you need support.",
+  REVISIT_PREREQUISITE: "Strengthen a foundation skill before moving forward.",
   PRACTICE_CONCEPT: "Build evidence and strengthen understanding of this concept.",
   TRANSFER_PRACTICE: "Apply your understanding to another question as your concept mastery grows.",
-  INCREASE_DIFFICULTY: "The controller has selected a more demanding practice step.",
+  INCREASE_DIFFICULTY: "Try a more demanding problem to build on your progress.",
   CHALLENGE_REVIEW: "Review this concept at a higher level of challenge.",
-  CONTROL_FIXED_NEXT: "The next unseen approved question is selected in question ID order, with correctness-only feedback.",
+  CONTROL_FIXED_NEXT: "Continue through the standard practice sequence.",
 };
 export function DecisionPill({ decision }) {
   if (!decision) return <span className="studio-tag">Decision unavailable</span>;
-  return <details className="studio-decision"><summary><code>{decision.reason_code}</code> ⓘ</summary><div className="studio-popover">
-    <strong>Why this question?</strong><p>{explanations[decision.reason_code] || "Selected by the deterministic Python controller."}</p>
-    {decision.reason_code !== "CONTROL_FIXED_NEXT" && <p>Ranking: 45% concept need · 25% difficulty fit · 20% pattern diversity · 10% recency novelty. Ties use question ID.</p>}
-    {Object.entries(decision.score_breakdown_json || {}).map(([key, value]) => <div key={key}>{pretty(key)}: <code>{Number(value).toFixed(3)}</code></div>)}
-    <small>Policy: {decision.policy_version}</small></div></details>;
+  return <details className="studio-decision"><summary>{reasonLabel(decision.reason_code)} ⓘ</summary><div className="studio-popover">
+    <strong>Why this question?</strong><p>{explanations[decision.reason_code] || "Keep building your understanding with another practice problem."}</p>
+    </div></details>;
 }
 export default function StudioHeader({ question, mode, decision, elapsed, hints, number }) {
   return <header className="studio-topbar">

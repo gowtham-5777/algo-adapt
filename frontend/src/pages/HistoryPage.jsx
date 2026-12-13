@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api, allPages } from "../services/api";
 import { Resource, Drawer, Pagination, Verdict } from "../components/ui";
-import { pathText, types, pretty } from "../lib/data";
+import { pathText, types, pretty, languageLabel, reasonLabel } from "../lib/data";
 import { useResource } from "../hooks/useResource";
 function AttemptInspector({ id, onClose }) {
   const state = useResource(
@@ -24,8 +24,13 @@ function AttemptInspector({ id, onClose }) {
             <p className="preserve">
               {result.attempt.reasoning_text || "No reasoning supplied."}
             </p>
-            <h3>Execution metadata</h3>
-            <pre className="terminal">{`execution_status: ${result.attempt.execution_status}\nstatus: ${result.attempt.status}\nlanguage: ${result.attempt.selected_language || "not applicable"}\nhints: ${result.attempt.hint_level}\nsolution_revealed: ${result.attempt.solution_revealed}\nelapsed_seconds: ${result.attempt.elapsed_seconds ?? "—"}`}</pre>
+            <h3>Attempt Summary</h3>
+            <dl className="telemetry">
+<div><dt>Language</dt><dd>{languageLabel(result.attempt.selected_language)}</dd></div>
+<div><dt>Hints used</dt><dd>{result.attempt.hint_level}</dd></div>
+<div><dt>Time spent</dt><dd>{result.attempt.elapsed_seconds == null ? "Not recorded" : Math.round(result.attempt.elapsed_seconds) + " seconds"}</dd></div>
+<div><dt>Evaluation</dt><dd>AI Logic Review</dd></div></dl>
+{(result.analysis?.candidate_misconceptions || result.analysis?.candidate_misconceptions_json || []).filter(c => c.label).map((c, i) => <p key={i}>{c.label}</p>)}
             <h3>AI evidence</h3>
             {result.analysis?.evidence_json?.length ? (
               result.analysis.evidence_json.map((e, i) => (
@@ -49,9 +54,9 @@ function AttemptInspector({ id, onClose }) {
             </p>
             {result.next_decision && (
               <>
-                <h3>Next action</h3>
-                <code>{result.next_decision.reason_code}</code>
-                <small>Policy: {result.next_decision.policy_version}</small>
+                <h3>Next Step</h3>
+                <p>{reasonLabel(result.next_decision.reason_code)}</p>
+
               </>
             )}
           </>
@@ -146,13 +151,13 @@ export default function HistoryPage() {
                 <table>
                   <thead>
                     <tr>
-                      <th>Date / time</th>
-                      <th>Question / concept</th>
+                      <th>Date / Time</th>
+                      <th>Question / Concept</th>
                       <th>Type</th>
                       <th>Verdict</th>
-                      <th>Candidate</th>
-                      <th>Reason code</th>
-                      <th>Execution</th>
+
+                      <th>Next Step</th>
+
                     </tr>
                   </thead>
                   <tbody>
@@ -177,29 +182,11 @@ export default function HistoryPage() {
                           </button>
                           <small>{pathText(a.concept_path)}</small>
                         </td>
-                        <td>{types[a.question_type] || "Unavailable"}</td>
+                        <td>{types[a.question_type] || "Unavailable"}{a.selected_language &&  " · " + languageLabel(a.selected_language)}</td>
                         <td>
                           <Verdict value={a.correctness} />
                         </td>
-                        <td>
-                          {a.candidate_misconceptions.length
-                            ? a.candidate_misconceptions.map((c) => (
-                                <span
-                                  className={`badge ${c.confidence >= 0.8 ? "fail" : "warn"}`}
-                                  key={c.misconception_id}
-                                >
-                                  {c.misconception_id}
-                                </span>
-                              ))
-                            : "Abstained / None"}
-                        </td>
-                        <td>
-                          <code>{a.reason_codes.join(" · ") || "—"}</code>
-                        </td>
-                        <td>
-                          <code>{a.execution_status}</code>
-                        </td>
-                      </tr>
+                        <td>{a.reason_codes.map(reasonLabel).join( " · ") || "—"}</td></tr>
                     ))}
                   </tbody>
                 </table>

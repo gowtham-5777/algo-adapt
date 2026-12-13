@@ -1,4 +1,4 @@
-export const languages = { python: "Python", java: "Java", cpp: "C++" };
+export { languageLabels as languages } from "../../lib/data";
 export const isCodeQuestion = (q) => ["coding", "bug_identification"].includes(q.question_type);
 export const templates = { python: "# Write your solution here.\n", java: "// Write your Java solution here.\n", cpp: "// Write your C++ solution here.\n" };
 export function optionEntries(options) {

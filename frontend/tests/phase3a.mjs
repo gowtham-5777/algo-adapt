@@ -352,6 +352,9 @@ try {
   await page
     .getByRole("link", { name: "Attempt History", exact: true })
     .click();
+  await check(page.getByRole("columnheader", { name: "Next Step", exact: true }));
+  assert.equal(await page.getByRole("columnheader").count(), 5);
+  await check(page.getByRole("cell", { name: "Review Concept Gap", exact: true }));
   await page.getByRole("button", { name: q.title, exact: true }).click();
   await check(page.getByRole("dialog"));
   await check(page.getByText("No element comparison.", { exact: true }));

@@ -99,19 +99,7 @@ export default function AppShell() {
             Workspace <span>/</span> <strong>{title}</strong>
           </div>
           <div className="utility-right">
-            <span
-              className="health"
-              title={health?.llm_model || "Checking backend"}
-            >
-              <i />
-              Backend{" "}
-              {health?.status === "ok"
-                ? "online"
-                : health?.status === "offline"
-                  ? "offline"
-                  : "checking"}
-              <small>{health?.llm_model}</small>
-            </span>
+            <span className="health"><i />{health?.status === "ok" ? "Online" : health?.status === "offline" ? "Offline" : "Checking…"}</span>
             <ThemeToggle />
             <StartButton>Start Adaptive Session</StartButton>
           </div>

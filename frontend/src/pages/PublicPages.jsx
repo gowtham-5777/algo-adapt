@@ -89,25 +89,25 @@ export function LandingPage() {
           </div>
           <div className="hero-diagram">
             <div className="diagram-heading">
-              <span className="eyebrow">THE LEARNING LOOP</span>
+              <span className="eyebrow">How AlgoAdapt Works</span>
               <span className="badge">01 — 04</span>
             </div>
             {[
-              ["01", "Submit", "Your answer. Your reasoning."],
+              ["01", "Solve & Explain", "Write your code or answer and share your thinking."],
               [
                 "02",
-                "AI Evidence Diagnosis",
-                "Identify patterns. Abstain when uncertain.",
+                "Spot Logic Gaps",
+                "Get clear feedback on where your approach breaks down.",
               ],
               [
                 "03",
-                "Beta-Bernoulli Mastery",
-                "Understanding, weighted by evidence.",
+                "Track True Mastery",
+                "See which DSA patterns are solid and where to improve.",
               ],
               [
                 "04",
-                "Deterministic Next Action",
-                "The right next step, selected by Python.",
+                "Practice What Matters Next",
+                "Move smoothly to the right follow-up problem for your level.",
               ],
             ].map(([n, title, body]) => (
               <div className="loop-step" key={n}>
@@ -120,7 +120,7 @@ export function LandingPage() {
               </div>
             ))}
             <div className="loop-caption">
-              PRACTICE → EVIDENCE → UNDERSTANDING → REPEAT
+              Built for deep algorithmic understanding
             </div>
           </div>
         </section>
