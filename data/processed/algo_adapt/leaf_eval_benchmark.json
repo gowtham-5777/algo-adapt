@@ -1,0 +1,2386 @@
+{
+  "cases": [
+    {
+      "case_id": "leaf::CON-ARRAY-BINARY_SEARCH_ON_INDEX",
+      "concept_id": "CON-ARRAY-BINARY_SEARCH_ON_INDEX",
+      "counterexample": "arr = [1, 2], target = 2. The loop sets mid = 0, arr[mid] < target, so lo = mid (0). hi remains 1, causing the same mid calculation repeatedly and never terminating, or returning the wrong index.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-BOUND_UPDATE_INCORRECT",
+      "flaw_explanation": "The updates `lo = mid` and `hi = mid` do not move past the middle element when it is not the target. In a two\u2011element subarray this causes `lo` and `hi` to stay unchanged, leading to an infinite loop or incorrect index selection. The bounds must be shifted past `mid` (`lo = mid + 1` when `arr[mid] < target`, `hi = mid - 1` when `arr[mid] > target`).",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "synthetic_unreviewed",
+      "language": "python",
+      "question_id": "ALG-ARRAY-012",
+      "reasoning_text": "I set the bounds to `mid` instead of `mid + 1` or `mid - 1` because the middle element has already been examined, but keeping it in the range ensures we don't accidentally skip a possible match. The algorithm will eventually narrow down to the first occurrence, and the final check returns the correct index.",
+      "scenario": "misconception",
+      "source_code": "def first_occurrence(arr, target):\n    lo, hi = 0, len(arr) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if arr[mid] < target:\n            lo = mid  # I think we should keep mid because it might still be needed\n        elif arr[mid] > target:\n            hi = mid  # same idea here\n        else:\n            # target found, continue searching left side\n            hi = mid - 1\n    return lo if lo < len(arr) and arr[lo] == target else -1",
+      "source_fingerprint": "661b2c01d0c1916a6eb926aa703672b33607fe0904773ca4e0d8a4beced44ca1",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-KMP_FAILURE_FUNCTION",
+      "concept_id": "CON-STRING-KMP_FAILURE_FUNCTION",
+      "counterexample": "\"ababcabab\" should produce pi = [0,0,1,2,0,1,2,3,2] (integer lengths). The provided code returns strings like \"\", \"a\", \"ab\", \u2026, which are incorrect and also fails on patterns where the border length is greater than 1 because border.charAt(border.length()) may cause IndexOutOfBounds.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STRING-FAILURE_FUNCTION_AS_STRING",
+      "flaw_explanation": "The failure function must store integer lengths, not the substrings themselves. Keeping substrings makes the algorithm O(m^2) due to repeated substring creation and also breaks indexing logic, as later steps need numeric lengths to jump to previously computed borders.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "synthetic_unreviewed",
+      "language": "java",
+      "question_id": "ALG-STRING-007",
+      "reasoning_text": "I thought the failure function should keep the actual border substring for each position, because the definition talks about the longest proper prefix that is also a suffix. So I store that substring in an array and use string operations to shrink and grow it during the construction.",
+      "scenario": "misconception",
+      "source_code": "public class KMPFailureFunction {\n    // Misconception: storing the actual border substring instead of its length\n    public static String[] computeFailureFunction(String pattern) {\n        int m = pattern.length();\n        String[] pi = new String[m];\n        // pi[i] will hold the border substring for pattern[0..i]\n        pi[0] = \"\"; // empty border for first character\n        for (int i = 1; i < m; i++) {\n            // start with the previous border substring\n            String border = pi[i - 1];\n            // try to extend the border\n            while (border.length() > 0 && pattern.charAt(border.length()) != pattern.charAt(i)) {\n                // fall back to a shorter border by removing its last character\n                border = border.substring(0, border.length() - 1);\n            }\n            if (pattern.charAt(border.length()) == pattern.charAt(i)) {\n                // extend border by one character\n                border = pattern.substring(0, border.length() + 1);\n            }\n            pi[i] = border;\n        }\n        return pi;\n    }\n\n    public static void main(String[] args) {\n        String p = \"ababcabab\";\n        String[] result = computeFailureFunction(p);\n        for (String s : result) {\n            System.out.print(\"[\" + s + \"] \");\n        }\n    }\n}",
+      "source_fingerprint": "993aac8a329fb4edd1f68194633c9d01292a62711cc7227827ae7af4d7fa20ab",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-HASHMAP-FREQUENCY_BASED",
+      "concept_id": "CON-HASHMAP-FREQUENCY_BASED",
+      "counterexample": "Input:\n5\n1 2 1 2 1\nExpected output:\n1 (appears 3 times)\nThe program would count runs as [1], [2], [1], [2], [1] and report a frequency of 1 for each, outputting 1 incorrectly based on the last run.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-HASHMAP-ASSUME_SORTED_INPUT",
+      "flaw_explanation": "The solution incorrectly assumes the input array is sorted, so it only counts consecutive duplicates. When the most frequent element appears in non\u2011contiguous positions, its total frequency is split across several runs and the algorithm underestimates it, leading to a wrong answer.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "synthetic_unreviewed",
+      "language": "cpp",
+      "question_id": "ALG-HASHMAP-001",
+      "reasoning_text": "I thought that because we only need frequencies, we can just walk through the array once and count how many times the current number repeats consecutively. If a new number appears, we compare the count of the previous run with the best count so far, updating the answer when necessary. This way we avoid using a hash map and keep the code simple.",
+      "scenario": "misconception",
+      "source_code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<long long> arr(n);\n    for (int i = 0; i < n; ++i) cin >> arr[i];\n    // Misconception: assume the input array is already sorted.\n    long long bestVal = LLONG_MAX;\n    int bestCnt = 0;\n    int curCnt = 1;\n    for (int i = 0; i < n - 1; ++i) {\n        if (arr[i] == arr[i + 1]) {\n            ++curCnt;\n        } else {\n            if (curCnt > bestCnt || (curCnt == bestCnt && arr[i] < bestVal)) {\n                bestCnt = curCnt;\n                bestVal = arr[i];\n            }\n            curCnt = 1;\n        }\n    }\n    // handle last group\n    if (n > 0) {\n        if (curCnt > bestCnt || (curCnt == bestCnt && arr[n - 1] < bestVal)) {\n            bestCnt = curCnt;\n            bestVal = arr[n - 1];\n        }\n    }\n    cout << bestVal << \"\\n\";\n    return 0;\n}\n",
+      "source_fingerprint": "7a781a380effd87ffd4ad247b0de831898d8cc6cd33e4a27ebe09336fed730b0",
+      "topic_id": "TOP-HASHMAP"
+    },
+    {
+      "case_id": "leaf::CON-STACK-INCREASING",
+      "concept_id": "CON-STACK-INCREASING",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "python",
+      "question_id": "ALG-STACK-001",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "def solve(*args):\n    return 0",
+      "source_fingerprint": "2985e4ebf4bff027345dbfcb3a6f3c4e3522b054ed3f7d04162484e17a6ead23",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-TRIE-INSERT_SEARCH",
+      "concept_id": "CON-TRIE-INSERT_SEARCH",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "java",
+      "question_id": "ALG-TRIE-001",
+      "reasoning_text": "Instead of a fixed array, store children in a HashMap (or unordered_map) keyed by character. This reduces memory when the Trie is sparse, while still offering O(1) average lookup. The same prefix\u2011count field is maintained.",
+      "scenario": "correct_solution",
+      "source_code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    static class TrieNode {\n        Map<Character, TrieNode> child = new HashMap<>();\n        int cnt = 0;\n    }\n\n    static class Trie {\n        private final TrieNode root = new TrieNode();\n        void insert(String word) {\n            TrieNode node = root;\n            node.cnt++;\n            for (char ch : word.toCharArray()) {\n                node = node.child.computeIfAbsent(ch, k -> new TrieNode());\n                node.cnt++;\n            }\n        }\n        int search(String prefix) {\n            TrieNode node = root;\n            for (char ch : prefix.toCharArray()) {\n                node = node.child.get(ch);\n                if (node == null) return 0;\n            }\n            return node.cnt;\n        }\n    }\n\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int Q = Integer.parseInt(br.readLine().trim());\n        Trie trie = new Trie();\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < Q; i++) {\n            StringTokenizer st = new StringTokenizer(br.readLine());\n            String op = st.nextToken();\n            String val = st.nextToken();\n            if (op.equals(\"+\")) trie.insert(val);\n            else sb.append(trie.search(val)).append('\\n');\n        }\n        System.out.print(sb.toString());\n    }\n}",
+      "source_fingerprint": "1ab47595455b129f8450d598adc76d5c9f524b700d490f2b054e0f0541f85263",
+      "topic_id": "TOP-TRIE"
+    },
+    {
+      "case_id": "leaf::CON-BIT-SUBSET_VIA_BITS",
+      "concept_id": "CON-BIT-SUBSET_VIA_BITS",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "java",
+      "question_id": "ALG-BIT-008",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "class Solution { static int solve() { return 0; } }",
+      "source_fingerprint": "33da9dd077255f0b5c6dacc05ad0f90ab6c4da303454d21ace33dab59b13cae4",
+      "topic_id": "TOP-BIT"
+    },
+    {
+      "case_id": "leaf::CON-STRING-LONGEST_SUBSTRING_WITHOU",
+      "concept_id": "CON-STRING-LONGEST_SUBSTRING_WITHOU",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "cpp",
+      "question_id": "ALG-STRING-001",
+      "reasoning_text": "Maintain a window [left, right) with all unique characters. Expand right, and when a duplicate appears, move left just past the previous occurrence using a hashmap of last indices.",
+      "scenario": "correct_solution",
+      "source_code": "int lengthOfLongestSubstring(const string& s) {\n    unordered_map<char, int> lastIdx;\n    int left = 0, maxLen = 0;\n    for (int right = 0; right < (int)s.size(); ++right) {\n        char ch = s[right];\n        auto it = lastIdx.find(ch);\n        if (it != lastIdx.end() && it->second >= left) {\n            left = it->second + 1;\n        }\n        lastIdx[ch] = right;\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+      "source_fingerprint": "2a8a31bff807a52669fb33fa35af28a5cb810ab4f3eab57582604080250f35e2",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-QUEUE-LEVEL_WISE_PROCESSING",
+      "concept_id": "CON-QUEUE-LEVEL_WISE_PROCESSING",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "cpp",
+      "question_id": "ALG-QUEUE-002",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "int solve() { return 0; }",
+      "source_fingerprint": "51b88c50ce5b785b817bd25f11ed7728417543bc7bc7d1925a15104c145121fd",
+      "topic_id": "TOP-QUEUE"
+    },
+    {
+      "case_id": "leaf::CON-DP-BITMASK_DP",
+      "concept_id": "CON-DP-BITMASK_DP",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "python",
+      "question_id": "ALG-DP-010",
+      "reasoning_text": "Instead of iterating over all v for each state, pre\u2011compute for each mask the list of vertices not yet visited. This reduces inner loop overhead, achieving O(N * 2^N) time while keeping the same state definition.",
+      "scenario": "correct_solution",
+      "source_code": "def min_hamiltonian_path_opt(W):\n    N = len(W)\n    INF = 10**18\n    dp = [[INF]*N for _ in range(1<<N)]\n    dp[1][0] = 0\n    # pre\u2011compute complement masks\n    all_mask = (1<<N) - 1\n    for mask in range(1<<N):\n        not_visited = all_mask ^ mask\n        for u in range(N):\n            if not (mask & (1<<u)): continue\n            cur = dp[mask][u]\n            if cur == INF: continue\n            # iterate over bits set in not_visited\n            vmask = not_visited\n            while vmask:\n                v = (vmask & -vmask).bit_length() - 1\n                nxt = mask | (1<<v)\n                dp[nxt][v] = min(dp[nxt][v], cur + W[u][v])\n                vmask &= vmask - 1\n    full = (1<<N) - 1\n    return min(dp[full][v] for v in range(N))",
+      "source_fingerprint": "a7a942af7fa9fae380d1c25f9c9e56b91de9c022fd40303025d4b79cae05bf31",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-SELECTION_SORT",
+      "concept_id": "CON-SORTING-SELECTION_SORT",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "python",
+      "question_id": "ALG-SORTING-011",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "def solve(*args):\n    return 0",
+      "source_fingerprint": "b9c3817cc32e0094919db33c10b94166ea0f18024a66d058367be78b32554c8a",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-HASHMAP-SET_BASED",
+      "concept_id": "CON-HASHMAP-SET_BASED",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "java",
+      "question_id": "ALG-HASHMAP-008",
+      "reasoning_text": "Transform the array into +1 for even and -1 for odd. The problem becomes finding the longest subarray with sum zero, which can be solved in linear time using a hash map storing first occurrences of each prefix sum.",
+      "scenario": "correct_solution",
+      "source_code": "import java.util.*;\npublic class Solution {\n    public static int longestSubarrayEqualEvenOdd(int[] arr) {\n        Map<Integer, Integer> firstIdx = new HashMap<>();\n        firstIdx.put(0, -1);\n        int prefix = 0, maxLen = 0;\n        for (int i = 0; i < arr.length; i++) {\n            prefix += (arr[i] % 2 == 0) ? 1 : -1;\n            if (firstIdx.containsKey(prefix)) {\n                maxLen = Math.max(maxLen, i - firstIdx.get(prefix));\n            } else {\n                firstIdx.put(prefix, i);\n            }\n        }\n        return maxLen;\n    }\n}",
+      "source_fingerprint": "a8da31b32d8790b88b44771644e4691ec9f300af98212d25f38ec05846f9993b",
+      "topic_id": "TOP-HASHMAP"
+    },
+    {
+      "case_id": "leaf::CON-LINKEDLIST-CYCLE_DETECTION",
+      "concept_id": "CON-LINKEDLIST-CYCLE_DETECTION",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "java",
+      "question_id": "ALG-LINKEDLIST-002",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "class Solution { static int solve() { return 0; } }",
+      "source_fingerprint": "4b5d91f9d1161fbe883aabc63e33197c7af77d8ba1827582f0a9c9bc96b34df3",
+      "topic_id": "TOP-LINKEDLIST"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-MINIMUM_PLATFORMS_ROOMS",
+      "concept_id": "CON-GREEDY-MINIMUM_PLATFORMS_ROOMS",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "cpp",
+      "question_id": "ALG-GREEDY-015",
+      "reasoning_text": "Sort all start times and end times. Walk through them with two pointers; when a talk starts before the earliest ending talk finishes we need an extra room, otherwise we can reuse a room. The maximum rooms needed at any point is the answer.",
+      "scenario": "correct_solution",
+      "source_code": "#include <vector>\n#include <algorithm>\nusing namespace std;\nint minRoomsGreedy(const vector<pair<int,int>>& talks) {\n    int n = talks.size();\n    if (n == 0) return 0;\n    vector<int> starts(n), ends(n);\n    for (int i = 0; i < n; ++i) {\n        starts[i] = talks[i].first;\n        ends[i]   = talks[i].second;\n    }\n    sort(starts.begin(), starts.end());\n    sort(ends.begin(), ends.end());\n    int s = 0, e = 0, used = 0, maxUsed = 0;\n    while (s < n) {\n        if (starts[s] < ends[e]) {\n            ++used;\n            maxUsed = max(maxUsed, used);\n            ++s;\n        } else {\n            --used;\n            ++e;\n        }\n    }\n    return maxUsed;\n}",
+      "source_fingerprint": "1a6fc94f7de74814a26963b6074886a8279415b73b9322d6e66bf6741a2d6b7d",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-RANGE-LAZY_PROPAGATION",
+      "concept_id": "CON-RANGE-LAZY_PROPAGATION",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "cpp",
+      "question_id": "ALG-RANGE-005",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "int solve() { return 0; }",
+      "source_fingerprint": "f9012b427ad0d4e6c66f4c8010f1684110ca014b8755115409a14f50cf816954",
+      "topic_id": "TOP-RANGE"
+    },
+    {
+      "case_id": "leaf::CON-STACK-NEXT_SMALLER",
+      "concept_id": "CON-STACK-NEXT_SMALLER",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "python",
+      "question_id": "ALG-STACK-004",
+      "reasoning_text": "Maintain a stack of indices whose values are in strictly decreasing order. When a smaller element arrives, it resolves the next\u2011smaller for all larger elements on the stack.",
+      "scenario": "correct_solution",
+      "source_code": "def next_smaller_stack(arr):\n    n = len(arr)\n    res = [-1] * n\n    stack = []  # stores indices\n    for i, val in enumerate(arr):\n        while stack and val < arr[stack[-1]]:\n            idx = stack.pop()\n            res[idx] = val\n        stack.append(i)\n    return res",
+      "source_fingerprint": "0e0e4215c7dd01268906a1219a1522614ffe41a5416d5c880ee15fad84ccf031",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-TREES-BFS_LEVEL_ORDER_ZIGZAG_R",
+      "concept_id": "CON-TREES-BFS_LEVEL_ORDER_ZIGZAG_R",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "python",
+      "question_id": "ALG-TREES-002",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "def solve(*args):\n    return 0",
+      "source_fingerprint": "00ca2051be507b5cb6ab780491d71733a63ce77d0bd5966a0766baef44f3f808",
+      "topic_id": "TOP-TREES"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-MERGE_SORT",
+      "concept_id": "CON-SORTING-MERGE_SORT",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "java",
+      "question_id": "ALG-SORTING-004",
+      "reasoning_text": "Simulate the bottom\u2011up merge passes: at each pass the current segment size doubles, and the number of merges performed equals n divided by the new segment size (rounded up). Summing across passes yields the same closed form.",
+      "scenario": "correct_solution",
+      "source_code": "public static long mergeSortMergeCountIter(long n) {\n    long count = 0;\n    long size = 1;\n    while (size < n) {\n        long merges = (n + 2 * size - 1) / (2 * size); // ceil division\n        count += merges;\n        size <<= 1;\n    }\n    return count;\n}",
+      "source_fingerprint": "859537995c13063dc21b79f053c3915719fa5246d3c41ed4e67e83103605336e",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-QUICK_SELECT_KTH_LARGEST",
+      "concept_id": "CON-RECURSION-QUICK_SELECT_KTH_LARGEST",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "cpp",
+      "question_id": "ALG-RECURSION-009",
+      "reasoning_text": "Replace recursion with a while loop that updates the search interval after each partition, preserving the O(N) average time while using O(1) extra space.",
+      "scenario": "correct_solution",
+      "source_code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint quickSelectIter(vector<int> a, int k) {\n    int left = 0, right = (int)a.size() - 1;\n    while (true) {\n        if (left == right) return a[left];\n        int pivotIdx = left + rand() % (right - left + 1);\n        swap(a[pivotIdx], a[right]);\n        int store = left;\n        for (int i = left; i < right; ++i) {\n            if (a[i] > a[right]) {\n                swap(a[store], a[i]);\n                ++store;\n            }\n        }\n        swap(a[store], a[right]);\n        int cnt = store - left + 1;\n        if (k == cnt) return a[store];\n        else if (k < cnt) right = store - 1;\n        else { k -= cnt; left = store + 1; }\n    }\n}\n",
+      "source_fingerprint": "8466d5976d8299318337c1a46e9ddfd0a0af013fb6abfae6a215a9463a63b958",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-DP-MEMOIZATION",
+      "concept_id": "CON-DP-MEMOIZATION",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "cpp",
+      "question_id": "ALG-DP-013",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "int solve() { return 0; }",
+      "source_fingerprint": "5ee9db4a193c5c22acf98d29bfe20d0dcbe8114708c704d6872e1d2742de49e5",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-LINKEDLIST-MERGE_LISTS",
+      "concept_id": "CON-LINKEDLIST-MERGE_LISTS",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "python",
+      "question_id": "ALG-LINKEDLIST-006",
+      "reasoning_text": "Recursively select the smaller head node, create a new node with that value, and set its next pointer to the result of merging the remainder of the lists.",
+      "scenario": "correct_solution",
+      "source_code": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef merge_two_sorted_lists(l1: ListNode, l2: ListNode) -> ListNode:\n    if not l1:\n        return copy_list(l2)\n    if not l2:\n        return copy_list(l1)\n    if l1.val <= l2.val:\n        new_node = ListNode(l1.val)\n        new_node.next = merge_two_sorted_lists(l1.next, l2)\n    else:\n        new_node = ListNode(l2.val)\n        new_node.next = merge_two_sorted_lists(l1, l2.next)\n    return new_node\n\ndef copy_list(node: ListNode) -> ListNode:\n    if not node:\n        return None\n    head = ListNode(node.val)\n    head.next = copy_list(node.next)\n    return head",
+      "source_fingerprint": "ef4bfebdd033f6dfc90467689c020a863d7175a7ec798d72e8e331ea0f75d65a",
+      "topic_id": "TOP-LINKEDLIST"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-HEAP_SORT",
+      "concept_id": "CON-SORTING-HEAP_SORT",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "java",
+      "question_id": "ALG-SORTING-015",
+      "reasoning_text": "Integrate the order flag directly into the heap comparison so that the heap property matches the desired final order. Use a min\u2011heap for ascending and a max\u2011heap for descending, eliminating the final reversal step.",
+      "scenario": "correct_solution",
+      "source_code": "public class HeapSortComparator {\n    public static void heapSort(int[] arr, boolean ascending) {\n        int n = arr.length;\n        // build heap with custom comparator\n        for (int i = n/2 - 1; i >= 0; i--) siftDown(arr, n, i, ascending);\n        for (int end = n - 1; end > 0; end--) {\n            int tmp = arr[0]; arr[0] = arr[end]; arr[end] = tmp;\n            siftDown(arr, end, 0, ascending);\n        }\n    }\n    private static void siftDown(int[] a, int size, int i, boolean asc) {\n        while (true) {\n            int left = 2*i + 1;\n            int right = left + 1;\n            int target = i;\n            if (left < size && compare(a[left], a[target], asc)) target = left;\n            if (right < size && compare(a[right], a[target], asc)) target = right;\n            if (target == i) break;\n            int tmp = a[i]; a[i] = a[target]; a[target] = tmp;\n            i = target;\n        }\n    }\n    private static boolean compare(int a, int b, boolean asc) {\n        return asc ? a < b : a > b; // true if a is the better child for the heap\n    }\n}",
+      "source_fingerprint": "c5826e64e28712b12db13c94f9407b222324cbb7e4cad5f6ba12330f407f3418",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-STACK-MIN_MAX_STACK",
+      "concept_id": "CON-STACK-MIN_MAX_STACK",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "java",
+      "question_id": "ALG-STACK-007",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "class Solution { static int solve() { return 0; } }",
+      "source_fingerprint": "c7079a7c7e83ebfa6067d78740c5b61dcf12de9d21acf2f0ef72faf16eafc618",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-PREFIX_XOR",
+      "concept_id": "CON-ARRAY-PREFIX_XOR",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "cpp",
+      "question_id": "ALG-ARRAY-007",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "int solve() { return 0; }",
+      "source_fingerprint": "fc87c9fa9f562809e450fbe04e3b2687616e9206a66d186bfa5010378fc19847",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-RADIX_SORT",
+      "concept_id": "CON-SORTING-RADIX_SORT",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "python",
+      "question_id": "ALG-SORTING-008",
+      "reasoning_text": "Instead of allocating a full counting array for each pass, use ten buckets (vectors) to collect numbers per digit, then concatenate them. This reduces constant factors and keeps the algorithm stable.",
+      "scenario": "correct_solution",
+      "source_code": "def radix_sort(arr):\n    if not arr:\n        return arr\n    max_val = max(arr)\n    exp = 1\n    while max_val // exp > 0:\n        buckets = [[] for _ in range(10)]\n        for num in arr:\n            buckets[(num // exp) % 10].append(num)\n        arr = [num for bucket in buckets for num in bucket]\n        exp *= 10\n    return arr",
+      "source_fingerprint": "bf0761a302bcd5b5e0cf923f2a1c4769d75c5edaaa4a1e87f5be7c4305826748",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-STACK-HISTOGRAM_PATTERN",
+      "concept_id": "CON-STACK-HISTOGRAM_PATTERN",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "python",
+      "question_id": "ALG-STACK-009",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "def solve(*args):\n    return 0",
+      "source_fingerprint": "3cf54d22badf84ed9242c13c9fc1d61408fd39cf99dd0fee6a2728ba8badbb8d",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-PALINDROME_PARTITIONING",
+      "concept_id": "CON-RECURSION-PALINDROME_PARTITIONING",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "java",
+      "question_id": "ALG-RECURSION-006",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "class Solution { static int solve() { return 0; } }",
+      "source_fingerprint": "ea65a9d35b7cd86a280a9d46ec0ec10bdaec7d966647c2bb5bd52ebe315485ce",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-FLOYD_WARSHALL_ALL_PAIRS",
+      "concept_id": "CON-GRAPHS-FLOYD_WARSHALL_ALL_PAIRS",
+      "counterexample": "None intended.",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Reference solution reused without execution or independent correctness review.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "reference_unverified",
+      "language": "cpp",
+      "question_id": "ALG-GRAPHS-010",
+      "reasoning_text": "Iteratively consider each vertex k as a possible intermediate node and improve all pairs (i, j) in O(1) per triple, achieving optimal O(n\u00b3) time for dense graphs.",
+      "scenario": "correct_solution",
+      "source_code": "#include <bits/stdc++.h>\nusing namespace std;\nvector<vector<long long>> floydWarshall(vector<vector<long long>> d) {\n    int n = d.size();\n    for (int k = 0; k < n; ++k) {\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < n; ++j) {\n                if (d[i][k] + d[k][j] < d[i][j]) {\n                    d[i][j] = d[i][k] + d[k][j];\n                }\n            }\n        }\n    }\n    return d;\n}",
+      "source_fingerprint": "120e745707a18743113be5acc95a1d80b9764f17e82ecb159fd274751b734770",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-UNION_FIND_DSU_DETECT_CY",
+      "concept_id": "CON-GRAPHS-UNION_FIND_DSU_DETECT_CY",
+      "counterexample": "Not specified: the rubric should abstain from a conceptual diagnosis.",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "flaw_explanation": "Trivial hardcoded return; no conceptual evidence.",
+      "generation_version": "leaf-labelled-v1",
+      "label_status": "deterministic_stub",
+      "language": "cpp",
+      "question_id": "ALG-GRAPHS-013",
+      "reasoning_text": "",
+      "scenario": "stub_abstain",
+      "source_code": "int solve() { return 0; }",
+      "source_fingerprint": "4ef01244fd643aff4b7ed6e1b540a5b8a43a457291e93297c7bcd2e0811c3d72",
+      "topic_id": "TOP-GRAPHS"
+    }
+  ],
+  "generation_version": "leaf-labelled-v1",
+  "last_generation_stop": "quota_exhausted",
+  "plan": [
+    {
+      "case_id": "leaf::CON-ARRAY-BINARY_SEARCH_ON_INDEX",
+      "concept_id": "CON-ARRAY-BINARY_SEARCH_ON_INDEX",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-BOUND_UPDATE_INCORRECT",
+      "language": "python",
+      "question_id": "ALG-ARRAY-012",
+      "scenario": "misconception",
+      "source_fingerprint": "661b2c01d0c1916a6eb926aa703672b33607fe0904773ca4e0d8a4beced44ca1",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-KMP_FAILURE_FUNCTION",
+      "concept_id": "CON-STRING-KMP_FAILURE_FUNCTION",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STRING-FAILURE_FUNCTION_AS_STRING",
+      "language": "java",
+      "question_id": "ALG-STRING-007",
+      "scenario": "misconception",
+      "source_fingerprint": "993aac8a329fb4edd1f68194633c9d01292a62711cc7227827ae7af4d7fa20ab",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-HASHMAP-FREQUENCY_BASED",
+      "concept_id": "CON-HASHMAP-FREQUENCY_BASED",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-HASHMAP-ASSUME_SORTED_INPUT",
+      "language": "cpp",
+      "question_id": "ALG-HASHMAP-001",
+      "scenario": "misconception",
+      "source_fingerprint": "7a781a380effd87ffd4ad247b0de831898d8cc6cd33e4a27ebe09336fed730b0",
+      "topic_id": "TOP-HASHMAP"
+    },
+    {
+      "case_id": "leaf::CON-STACK-INCREASING",
+      "concept_id": "CON-STACK-INCREASING",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-STACK-001",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "2985e4ebf4bff027345dbfcb3a6f3c4e3522b054ed3f7d04162484e17a6ead23",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-QUEUE-FIFO_PROCESSING",
+      "concept_id": "CON-QUEUE-FIFO_PROCESSING",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-QUEUE-IGNORE_WAITING_TIME",
+      "language": "java",
+      "question_id": "ALG-QUEUE-001",
+      "scenario": "misconception",
+      "source_fingerprint": "5463d6fcb52d7bcce80b6d25e30545bd562750d6f82feac36054c75b56072874",
+      "topic_id": "TOP-QUEUE"
+    },
+    {
+      "case_id": "leaf::CON-LINKEDLIST-FAST_SLOW",
+      "concept_id": "CON-LINKEDLIST-FAST_SLOW",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-LINKEDLIST-FAST_POINTER_ADVANCES_TWIC",
+      "language": "cpp",
+      "question_id": "ALG-LINKEDLIST-001",
+      "scenario": "misconception",
+      "source_fingerprint": "ba549d58f9dbeb45b7070922a7651561532a19378ae7a50a6021daacfa5d4f49",
+      "topic_id": "TOP-LINKEDLIST"
+    },
+    {
+      "case_id": "leaf::CON-TREES-DFS_PRE_IN_POST_ORDER",
+      "concept_id": "CON-TREES-DFS_PRE_IN_POST_ORDER",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-TREES-001",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "f990919f2c676b89c198958496489ccba3f374d47fb731d116bc94700665e6e4",
+      "topic_id": "TOP-TREES"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-DECISION_TREE",
+      "concept_id": "CON-RECURSION-DECISION_TREE",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-RECURSION-PREMATURE_CLOSE_ADDITION",
+      "language": "java",
+      "question_id": "ALG-RECURSION-001",
+      "scenario": "misconception",
+      "source_fingerprint": "beefbb561400e5dfbcffc5a67a694cc0bb7c4a18fc6a8a58bd0b1a3349ea189d",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-HEAP-TASK_SCHEDULER",
+      "concept_id": "CON-HEAP-TASK_SCHEDULER",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-HEAP-MAX_HEAP_NEGATIVE_FREQUENC",
+      "language": "cpp",
+      "question_id": "ALG-HEAP-002",
+      "scenario": "misconception",
+      "source_fingerprint": "076b4a7fa9fa87ee07601d54dacad88f93553e04b5c7ec6ca8b63bd85d1d2a73",
+      "topic_id": "TOP-HEAP"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-BFS",
+      "concept_id": "CON-GRAPHS-BFS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-VISIT_MARK_MISUSE",
+      "language": "python",
+      "question_id": "ALG-GRAPHS-001",
+      "scenario": "misconception",
+      "source_fingerprint": "03921ea25840a0f92901d9925293ef4e666aad628d5c82b1cf82fee888b64dc5",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-TRIE-INSERT_SEARCH",
+      "concept_id": "CON-TRIE-INSERT_SEARCH",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-TRIE-001",
+      "scenario": "correct_solution",
+      "source_fingerprint": "1ab47595455b129f8450d598adc76d5c9f524b700d490f2b054e0f0541f85263",
+      "topic_id": "TOP-TRIE"
+    },
+    {
+      "case_id": "leaf::CON-DP-1D_DP",
+      "concept_id": "CON-DP-1D_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-RECURRENCE_OVERLOOKS_TWO_S",
+      "language": "cpp",
+      "question_id": "ALG-DP-001",
+      "scenario": "misconception",
+      "source_fingerprint": "4d76d7a1e04a15877230b81f98ce0e4edb6847754a11f9f2756960d15236bc7f",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-ACTIVITY_SELECTION",
+      "concept_id": "CON-GREEDY-ACTIVITY_SELECTION",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GREEDY-EARLIEST_START_GREEDY",
+      "language": "python",
+      "question_id": "ALG-GREEDY-001",
+      "scenario": "misconception",
+      "source_fingerprint": "de6c26a8b72b43bbf9891df28aa9d385117a4acbe79cd5ca52e19c85f8a02eb7",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-BIT-SUBSET_VIA_BITS",
+      "concept_id": "CON-BIT-SUBSET_VIA_BITS",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-BIT-008",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "33da9dd077255f0b5c6dacc05ad0f90ab6c4da303454d21ace33dab59b13cae4",
+      "topic_id": "TOP-BIT"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-BUBBLE_SORT",
+      "concept_id": "CON-SORTING-BUBBLE_SORT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-SORTING-MULTI_SWAP_REQUIRED",
+      "language": "cpp",
+      "question_id": "ALG-SORTING-001",
+      "scenario": "misconception",
+      "source_fingerprint": "4d8910c8ad59c2e1bdf630b8c4bb9a114f9f06d2775bf63755e4f810579945ab",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-RANGE-PREFIX_QUERY",
+      "concept_id": "CON-RANGE-PREFIX_QUERY",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-RANGE-BIT_ZERO_BASED_START",
+      "language": "python",
+      "question_id": "ALG-RANGE-003",
+      "scenario": "misconception",
+      "source_fingerprint": "923c104f691025bff475f7148ac1d3c0b7cc80f6a249ee45ea6262f815e0cc4a",
+      "topic_id": "TOP-RANGE"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-FIXED_SIZE",
+      "concept_id": "CON-ARRAY-FIXED_SIZE",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-ARRAY-004",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "4be44106fddae693b7291cb48e5908c0187b57cdfaed770a6cfcfae6759e5cf0",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-LONGEST_SUBSTRING_WITHOU",
+      "concept_id": "CON-STRING-LONGEST_SUBSTRING_WITHOU",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-STRING-001",
+      "scenario": "correct_solution",
+      "source_fingerprint": "2a8a31bff807a52669fb33fa35af28a5cb810ab4f3eab57582604080250f35e2",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-HASHMAP-LOOKUP_BASED",
+      "concept_id": "CON-HASHMAP-LOOKUP_BASED",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-HASHMAP-FREQ_INCREMENT_ISSUE",
+      "language": "python",
+      "question_id": "ALG-HASHMAP-002",
+      "scenario": "misconception",
+      "source_fingerprint": "8da4d9fd68cf84604085d8fdfdb8cf2047c57de92e75770013e118ca02324a0b",
+      "topic_id": "TOP-HASHMAP"
+    },
+    {
+      "case_id": "leaf::CON-STACK-NEXT_GREATER",
+      "concept_id": "CON-STACK-NEXT_GREATER",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STACK-POP_WHEN_EQUAL",
+      "language": "java",
+      "question_id": "ALG-STACK-003",
+      "scenario": "misconception",
+      "source_fingerprint": "da21d86cc8b1433d49cd73eac38a2d2f855522476e1acfbef74888ee24d70229",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-QUEUE-LEVEL_WISE_PROCESSING",
+      "concept_id": "CON-QUEUE-LEVEL_WISE_PROCESSING",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-QUEUE-002",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "51b88c50ce5b785b817bd25f11ed7728417543bc7bc7d1925a15104c145121fd",
+      "topic_id": "TOP-QUEUE"
+    },
+    {
+      "case_id": "leaf::CON-LINKEDLIST-FULL_REVERSE",
+      "concept_id": "CON-LINKEDLIST-FULL_REVERSE",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-LINKEDLIST-REVERSE_MULTIPLE_PASSES",
+      "language": "python",
+      "question_id": "ALG-LINKEDLIST-004",
+      "scenario": "misconception",
+      "source_fingerprint": "2525f1b36dfb343d64fb0561e414c32ad8f672a74d8ca074590950e84efd9932",
+      "topic_id": "TOP-LINKEDLIST"
+    },
+    {
+      "case_id": "leaf::CON-TREES-MAX_PATH_SUM",
+      "concept_id": "CON-TREES-MAX_PATH_SUM",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-TREES-NEGATIVE_BRIDGE_INCLUSION",
+      "language": "java",
+      "question_id": "ALG-TREES-005",
+      "scenario": "misconception",
+      "source_fingerprint": "a11f7be174f4ace7bc9ed0515e12e8703131f5ee45a497961f48667b6c777a8f",
+      "topic_id": "TOP-TREES"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-MERGE_SORT_PATTERN",
+      "concept_id": "CON-RECURSION-MERGE_SORT_PATTERN",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-RECURSION-008",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "3a11816d5452fac23513898f241d9b0110e569c6580584f05f91ac32ee222a13",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-HEAP-TOP_K_KTH_ELEMENT_K_CLOS",
+      "concept_id": "CON-HEAP-TOP_K_KTH_ELEMENT_K_CLOS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-HEAP-MAX_HEAP_KTH_LARGEST",
+      "language": "python",
+      "question_id": "ALG-HEAP-001",
+      "scenario": "misconception",
+      "source_fingerprint": "bd91a5a8b3f376a708c36086f1c7a3300170b9906f3c52326d827a30b299d3bd",
+      "topic_id": "TOP-HEAP"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-DIJKSTRA",
+      "concept_id": "CON-GRAPHS-DIJKSTRA",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-NEGATIVE_WEIGHT_ISSUE",
+      "language": "java",
+      "question_id": "ALG-GRAPHS-008",
+      "scenario": "misconception",
+      "source_fingerprint": "8197a8602e79d925274100f02242ef1b030cdbe691e743743a9f9eb736e041c6",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-TRIE-BITWISE_TRIE",
+      "concept_id": "CON-TRIE-BITWISE_TRIE",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-TRIE-PREFIX_LENGTH_MISMATCH",
+      "language": "cpp",
+      "question_id": "ALG-TRIE-003",
+      "scenario": "misconception",
+      "source_fingerprint": "087a4c415621cc497c7f75e504ffc386bf36d6ab5383f9a46ddf11e5d06c5206",
+      "topic_id": "TOP-TRIE"
+    },
+    {
+      "case_id": "leaf::CON-DP-BITMASK_DP",
+      "concept_id": "CON-DP-BITMASK_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-DP-010",
+      "scenario": "correct_solution",
+      "source_fingerprint": "a7a942af7fa9fae380d1c25f9c9e56b91de9c022fd40303025d4b79cae05bf31",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-DEADLINE_BASED_SCHEDULIN",
+      "concept_id": "CON-GREEDY-DEADLINE_BASED_SCHEDULIN",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GREEDY-EARLIEST_SLOT_INSTEAD_OF_L",
+      "language": "java",
+      "question_id": "ALG-GREEDY-004",
+      "scenario": "misconception",
+      "source_fingerprint": "b80f0781ba277287869374960f835fb9cc546827b14fd1ee74639602f00e8f3a",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-BIT-XOR_PATTERN",
+      "concept_id": "CON-BIT-XOR_PATTERN",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-BIT-XOR_SUM_CONFUSION",
+      "language": "cpp",
+      "question_id": "ALG-BIT-001",
+      "scenario": "misconception",
+      "source_fingerprint": "43a3f6de6b770d2a2ea579bd20607d51703624c9426f5c9b9511bb8925c1fa5e",
+      "topic_id": "TOP-BIT"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-SELECTION_SORT",
+      "concept_id": "CON-SORTING-SELECTION_SORT",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-SORTING-011",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "b9c3817cc32e0094919db33c10b94166ea0f18024a66d058367be78b32554c8a",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-RANGE-RANGE_QUERY",
+      "concept_id": "CON-RANGE-RANGE_QUERY",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-RANGE-INCLUSIVE_RANGE_BUG",
+      "language": "java",
+      "question_id": "ALG-RANGE-001",
+      "scenario": "misconception",
+      "source_fingerprint": "cde3ebac8fb9a02fb7c69bfe37aae6ad7bff0e1ceff9bd625ad31b502338421a",
+      "topic_id": "TOP-RANGE"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-MAX_SUBARRAY_SUM_KADANE_",
+      "concept_id": "CON-ARRAY-MAX_SUBARRAY_SUM_KADANE_",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-NEGATIVE_HANDLING_MISCONCE",
+      "language": "cpp",
+      "question_id": "ALG-ARRAY-009",
+      "scenario": "misconception",
+      "source_fingerprint": "d43e252c24cab07b5fce8d329794ffe9b8f902b53212479099c2f861b9c33f45",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-PALINDROME_CHECK",
+      "concept_id": "CON-STRING-PALINDROME_CHECK",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STRING-INDEX_CALC_LOG_FACTOR",
+      "language": "python",
+      "question_id": "ALG-STRING-004",
+      "scenario": "misconception",
+      "source_fingerprint": "40f8e9cb15771556832111d17b9e334ce7879ab92be8c1bcaee898f9d2c7639a",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-HASHMAP-SET_BASED",
+      "concept_id": "CON-HASHMAP-SET_BASED",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-HASHMAP-008",
+      "scenario": "correct_solution",
+      "source_fingerprint": "a8da31b32d8790b88b44771644e4691ec9f300af98212d25f38ec05846f9993b",
+      "topic_id": "TOP-HASHMAP"
+    },
+    {
+      "case_id": "leaf::CON-STACK-DECREASING",
+      "concept_id": "CON-STACK-DECREASING",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STACK-PUSH_BEFORE_POP",
+      "language": "cpp",
+      "question_id": "ALG-STACK-002",
+      "scenario": "misconception",
+      "source_fingerprint": "e861e80397c5b1d8b4d613c00b1d943f00e9a4938c72da694e59fdcb025f23d0",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-QUEUE-CIRCULAR_QUEUE_PATTERN",
+      "concept_id": "CON-QUEUE-CIRCULAR_QUEUE_PATTERN",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-QUEUE-OVERWRITE_WITHOUT_ADVANCIN",
+      "language": "python",
+      "question_id": "ALG-QUEUE-003",
+      "scenario": "misconception",
+      "source_fingerprint": "a4a54f5ac270d0ba7518212c62695042a1356d640ccb0d14d75d56143fdf15c6",
+      "topic_id": "TOP-QUEUE"
+    },
+    {
+      "case_id": "leaf::CON-LINKEDLIST-CYCLE_DETECTION",
+      "concept_id": "CON-LINKEDLIST-CYCLE_DETECTION",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-LINKEDLIST-002",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "4b5d91f9d1161fbe883aabc63e33197c7af77d8ba1827582f0a9c9bc96b34df3",
+      "topic_id": "TOP-LINKEDLIST"
+    },
+    {
+      "case_id": "leaf::CON-TREES-TOP_DOWN_APPROACH",
+      "concept_id": "CON-TREES-TOP_DOWN_APPROACH",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-TREES-DEPTH_NOT_PASSED_DOWN",
+      "language": "cpp",
+      "question_id": "ALG-TREES-003",
+      "scenario": "misconception",
+      "source_fingerprint": "d7ce38690e489ea74387a59894083af2b82ef3b1bf0a5d2ae54309ae48c88a13",
+      "topic_id": "TOP-TREES"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-CHOOSE_EXPLORE_UNCHOOSE",
+      "concept_id": "CON-RECURSION-CHOOSE_EXPLORE_UNCHOOSE",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-RECURSION-FORGET_UNCHOOSE_POP",
+      "language": "python",
+      "question_id": "ALG-RECURSION-002",
+      "scenario": "misconception",
+      "source_fingerprint": "6e97570e864fa34f0e78c57ed00732c6a2f950185536e43becbd69593fdc525f",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-HEAP-MEETING_ROOMS",
+      "concept_id": "CON-HEAP-MEETING_ROOMS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-HEAP-003",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "9f20d52ff1807c42521c2e6c4c9ccd429743e0bfe52936e2524c14899ae8e0ad",
+      "topic_id": "TOP-HEAP"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-DIRECTED",
+      "concept_id": "CON-GRAPHS-DIRECTED",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-VISITING_STATE_MIXUP",
+      "language": "cpp",
+      "question_id": "ALG-GRAPHS-003",
+      "scenario": "misconception",
+      "source_fingerprint": "06e12e0ffa74f023967509a3ad3c4fa6ef0f23aef1b44f6c488d2ff4f0990091",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-TRIE-PREFIX_MATCH",
+      "concept_id": "CON-TRIE-PREFIX_MATCH",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-TRIE-ROOT_COUNTER_MISS",
+      "language": "python",
+      "question_id": "ALG-TRIE-005",
+      "scenario": "misconception",
+      "source_fingerprint": "0b2ca5ab90561082b72f043f84e7c53417dd84a75cba6a3962158227ce3f2b39",
+      "topic_id": "TOP-TRIE"
+    },
+    {
+      "case_id": "leaf::CON-DP-KNAPSACK",
+      "concept_id": "CON-DP-KNAPSACK",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-ASCENDING_UPDATE_ERROR",
+      "language": "java",
+      "question_id": "ALG-DP-006",
+      "scenario": "misconception",
+      "source_fingerprint": "7cabb629485e54c36637af45ad4c62bd7b09eeafb6d9abffb78880dc7e898e3b",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-MINIMUM_PLATFORMS_ROOMS",
+      "concept_id": "CON-GREEDY-MINIMUM_PLATFORMS_ROOMS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-GREEDY-015",
+      "scenario": "correct_solution",
+      "source_fingerprint": "1a6fc94f7de74814a26963b6074886a8279415b73b9322d6e66bf6741a2d6b7d",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-BIT-BIT_CHECKS",
+      "concept_id": "CON-BIT-BIT_CHECKS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-BIT-POWER_OF_TWO_INVERSION",
+      "language": "python",
+      "question_id": "ALG-BIT-004",
+      "scenario": "misconception",
+      "source_fingerprint": "dfb077958be646bd394f1c54ebdeab48f2f3fc5268b6630e63e037d109ec1253",
+      "topic_id": "TOP-BIT"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-INSERTION_SORT",
+      "concept_id": "CON-SORTING-INSERTION_SORT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-SORTING-MISPLACE_SHIFT_DIRECTION",
+      "language": "java",
+      "question_id": "ALG-SORTING-003",
+      "scenario": "misconception",
+      "source_fingerprint": "7ec03806ac07e79169615632ba7aee07dcd2c7435c67c4a3bfb400f1419c62f4",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-RANGE-LAZY_PROPAGATION",
+      "concept_id": "CON-RANGE-LAZY_PROPAGATION",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-RANGE-005",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "f9012b427ad0d4e6c66f4c8010f1684110ca014b8755115409a14f50cf816954",
+      "topic_id": "TOP-RANGE"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-OPPOSITE_ENDS_LEFT_RIGHT",
+      "concept_id": "CON-ARRAY-OPPOSITE_ENDS_LEFT_RIGHT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-MISCOMPARE_AFTER_INCREMENT",
+      "language": "python",
+      "question_id": "ALG-ARRAY-001",
+      "scenario": "misconception",
+      "source_fingerprint": "a03435c044df2ef0a936451588e9ec07c750fcbfe76d5016282fae3c51c0febb",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-MINIMUM_WINDOW_SUBSTRING",
+      "concept_id": "CON-STRING-MINIMUM_WINDOW_SUBSTRING",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STRING-COUNT_DECREMENT_ORDER",
+      "language": "java",
+      "question_id": "ALG-STRING-011",
+      "scenario": "misconception",
+      "source_fingerprint": "d225b9d15ac53a4fe1238efed5c17d267d5ed03e35fc61cb1b26f45e4cc42cc7",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-HASHMAP-INDEX_MAPPING",
+      "concept_id": "CON-HASHMAP-INDEX_MAPPING",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-HASHMAP-HASHMAP_LOOKUP_LOGN",
+      "language": "cpp",
+      "question_id": "ALG-HASHMAP-004",
+      "scenario": "misconception",
+      "source_fingerprint": "92e958c361bfa295e5961e080a66ae86b26ae480c24857c317021217ee699215",
+      "topic_id": "TOP-HASHMAP"
+    },
+    {
+      "case_id": "leaf::CON-STACK-NEXT_SMALLER",
+      "concept_id": "CON-STACK-NEXT_SMALLER",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-STACK-004",
+      "scenario": "correct_solution",
+      "source_fingerprint": "0e0e4215c7dd01268906a1219a1522614ffe41a5416d5c880ee15fad84ccf031",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-QUEUE-DEQUE_BASED",
+      "concept_id": "CON-QUEUE-DEQUE_BASED",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-QUEUE-VALUE_STORAGE_IN_DEQUE",
+      "language": "java",
+      "question_id": "ALG-QUEUE-004",
+      "scenario": "misconception",
+      "source_fingerprint": "8c82afa6c93765177b5f52594fc26c490a062e62edf3ba8ab192a0ce78c76d21",
+      "topic_id": "TOP-QUEUE"
+    },
+    {
+      "case_id": "leaf::CON-LINKEDLIST-PARTIAL_K_GROUP",
+      "concept_id": "CON-LINKEDLIST-PARTIAL_K_GROUP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-LINKEDLIST-MISCOUNT_REMAINING_NODES",
+      "language": "cpp",
+      "question_id": "ALG-LINKEDLIST-005",
+      "scenario": "misconception",
+      "source_fingerprint": "60fa5ccfd8ce63a3d32ee6ec8c5152cc1b7486a3e12ab18aba5f8b3759c05867",
+      "topic_id": "TOP-LINKEDLIST"
+    },
+    {
+      "case_id": "leaf::CON-TREES-BFS_LEVEL_ORDER_ZIGZAG_R",
+      "concept_id": "CON-TREES-BFS_LEVEL_ORDER_ZIGZAG_R",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-TREES-002",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "00ca2051be507b5cb6ab780491d71733a63ce77d0bd5966a0766baef44f3f808",
+      "topic_id": "TOP-TREES"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-PRUNING_STATE_TRACKING",
+      "concept_id": "CON-RECURSION-PRUNING_STATE_TRACKING",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-RECURSION-DIAGONAL_SET_CONFUSION",
+      "language": "java",
+      "question_id": "ALG-RECURSION-007",
+      "scenario": "misconception",
+      "source_fingerprint": "f302130b054b2c819fc40e0d20037b35195af68b59a705f97f88501c5f7b3d4e",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-HEAP-K_WAY_MERGE",
+      "concept_id": "CON-HEAP-K_WAY_MERGE",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-HEAP-HEAP_SIZE_MISTAKE",
+      "language": "cpp",
+      "question_id": "ALG-HEAP-006",
+      "scenario": "misconception",
+      "source_fingerprint": "12b9c6a27c5dfb27ed47c5dd83bc07c4d85fa5b1f2a877839c6301f15cfe3961",
+      "topic_id": "TOP-HEAP"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-KRUSKAL",
+      "concept_id": "CON-GRAPHS-KRUSKAL",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-GRAPHS-011",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "e286bd13c399beed2555e25b8c9d8c2fa640a8b718d58d4d3eaf1efd71dcf59b",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-LINEAR_DP",
+      "concept_id": "CON-DP-LINEAR_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-MISINTERPRET_DP_STATE",
+      "language": "java",
+      "question_id": "ALG-DP-003",
+      "scenario": "misconception",
+      "source_fingerprint": "e70f9b8427bd1bcbeb6b3b4f7108706e44af8fce0c48cb4eb57faf87baf554ba",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-MEETING_ROOMS",
+      "concept_id": "CON-GREEDY-MEETING_ROOMS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GREEDY-EARLIEST_END_NOT_TRACKED",
+      "language": "cpp",
+      "question_id": "ALG-GREEDY-007",
+      "scenario": "misconception",
+      "source_fingerprint": "aa39f6f90f3046636aaf1beb5761396026cd5290eafd5180fa8bdb2cca8da26c",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-BIT-BIT_MASKING",
+      "concept_id": "CON-BIT-BIT_MASKING",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-BIT-MASK_SHIFT_BY_TWO",
+      "language": "python",
+      "question_id": "ALG-BIT-002",
+      "scenario": "misconception",
+      "source_fingerprint": "a679a90057b311596edadba5d5abc59dcdade7aa9158630a9f4a7bec097aca5f",
+      "topic_id": "TOP-BIT"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-MERGE_SORT",
+      "concept_id": "CON-SORTING-MERGE_SORT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-SORTING-004",
+      "scenario": "correct_solution",
+      "source_fingerprint": "859537995c13063dc21b79f053c3915719fa5246d3c41ed4e67e83103605336e",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-PREFIX_SUM",
+      "concept_id": "CON-ARRAY-PREFIX_SUM",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-PREFIX_BUILD_LOOP",
+      "language": "cpp",
+      "question_id": "ALG-ARRAY-006",
+      "scenario": "misconception",
+      "source_fingerprint": "f64de203e6d5f12984b8fe0aa169278922c60cbddc199148339547c794756d5a",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-RABIN_KARP_ROLLING_HASH",
+      "concept_id": "CON-STRING-RABIN_KARP_ROLLING_HASH",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STRING-HASH_ORDER_DEPENDENCE",
+      "language": "python",
+      "question_id": "ALG-STRING-008",
+      "scenario": "misconception",
+      "source_fingerprint": "e65b95eb8034f7abb3000fdb03f0a45dc342fc84f5288fc10c77428491546234",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-HASHMAP-GROUPING_PATTERN",
+      "concept_id": "CON-HASHMAP-GROUPING_PATTERN",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-HASHMAP-005",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "028c0acee8ff49e64655a8cc700d8f5c3874792018c61a68d1f863ff18c03f0c",
+      "topic_id": "TOP-HASHMAP"
+    },
+    {
+      "case_id": "leaf::CON-STACK-PREVIOUS_VARIANTS",
+      "concept_id": "CON-STACK-PREVIOUS_VARIANTS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STACK-USE_PREVIOUS_INDEX_INSTEAD",
+      "language": "cpp",
+      "question_id": "ALG-STACK-005",
+      "scenario": "misconception",
+      "source_fingerprint": "5970a949a1d6a37c263caa9b28591c5e0f31976887b91110f82dd3cffde1f57d",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-LINKEDLIST-FINDING_MIDDLE",
+      "concept_id": "CON-LINKEDLIST-FINDING_MIDDLE",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-LINKEDLIST-FAST_ADVANCE_MISTAKE",
+      "language": "python",
+      "question_id": "ALG-LINKEDLIST-003",
+      "scenario": "misconception",
+      "source_fingerprint": "11bfe91ca08eda5aec83c6ba01a01fa59e6f1384f151700d0af869932aca37ef",
+      "topic_id": "TOP-LINKEDLIST"
+    },
+    {
+      "case_id": "leaf::CON-TREES-BOTTOM_UP_APPROACH",
+      "concept_id": "CON-TREES-BOTTOM_UP_APPROACH",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-TREES-COUNT_INTERNAL_AS_LEAF",
+      "language": "java",
+      "question_id": "ALG-TREES-011",
+      "scenario": "misconception",
+      "source_fingerprint": "f97c43178b4a6aeb75e0081c3bb6fcf01b79dda052d418bd77d1e1085932df58",
+      "topic_id": "TOP-TREES"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-QUICK_SELECT_KTH_LARGEST",
+      "concept_id": "CON-RECURSION-QUICK_SELECT_KTH_LARGEST",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-RECURSION-009",
+      "scenario": "correct_solution",
+      "source_fingerprint": "8466d5976d8299318337c1a46e9ddfd0a0af013fb6abfae6a215a9463a63b958",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-HEAP-REORGANIZE_STRING",
+      "concept_id": "CON-HEAP-REORGANIZE_STRING",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-HEAP-FEASIBILITY_OVERESTIMATION",
+      "language": "python",
+      "question_id": "ALG-HEAP-004",
+      "scenario": "misconception",
+      "source_fingerprint": "613ee01d6055e1fafa3fabef39731bf5432b63729d06cf52d8c0f5915a10b77b",
+      "topic_id": "TOP-HEAP"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-TOPOLOGICAL_SORT_BFS_DFS",
+      "concept_id": "CON-GRAPHS-TOPOLOGICAL_SORT_BFS_DFS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-INDEGREE_ZERO_EARLY_ENQUEU",
+      "language": "java",
+      "question_id": "ALG-GRAPHS-005",
+      "scenario": "misconception",
+      "source_fingerprint": "7c70a3611c608c1d8ef1c26a08185f65447facb7e4c5425ddebfa85a7653e0a6",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-MEMOIZATION",
+      "concept_id": "CON-DP-MEMOIZATION",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-DP-013",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "5ee9db4a193c5c22acf98d29bfe20d0dcbe8114708c704d6872e1d2742de49e5",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-NON_OVERLAPPING_INTERVAL",
+      "concept_id": "CON-GREEDY-NON_OVERLAPPING_INTERVAL",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GREEDY-START_SORT_MISTAKE",
+      "language": "python",
+      "question_id": "ALG-GREEDY-011",
+      "scenario": "misconception",
+      "source_fingerprint": "a8e8fbf2320bab8164568d65997aa78fac3525f995a42d8562547ddc1a5dd29f",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-BIT-PREFIX_XOR",
+      "concept_id": "CON-BIT-PREFIX_XOR",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-BIT-L_ZERO_HANDLING",
+      "language": "java",
+      "question_id": "ALG-BIT-005",
+      "scenario": "misconception",
+      "source_fingerprint": "52c61353775e9eaf0507945b611c5e9f9569790af8ffedd4e75ee4a958d9d27a",
+      "topic_id": "TOP-BIT"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-QUICK_SORT",
+      "concept_id": "CON-SORTING-QUICK_SORT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-SORTING-005",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "83e9ecd5827b1c7108599cae65f8adb6155629319a055300f65d44fe8f41737d",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-BINARY_SEARCH_ON_ANSWER",
+      "concept_id": "CON-ARRAY-BINARY_SEARCH_ON_ANSWER",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-BOUNDARY_UPDATE_ERROR",
+      "language": "python",
+      "question_id": "ALG-ARRAY-013",
+      "scenario": "misconception",
+      "source_fingerprint": "38303474fa613195ba093cecc75b527c10877c501663af51ab2ff14ed76cb37d",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-REVERSE_WORDS_CHARACTERS",
+      "concept_id": "CON-STRING-REVERSE_WORDS_CHARACTERS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STRING-CHAR_REVERSE_INSTEAD_OF_WO",
+      "language": "java",
+      "question_id": "ALG-STRING-005",
+      "scenario": "misconception",
+      "source_fingerprint": "66a7ebe908f07f781e94cf8b62c68ad7e3e248a2b5f01796bc364d7a240cdc4f",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-STACK-RANGE_SPAN",
+      "concept_id": "CON-STACK-RANGE_SPAN",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STACK-NEXT_SMALLER_CONFUSION",
+      "language": "cpp",
+      "question_id": "ALG-STACK-006",
+      "scenario": "misconception",
+      "source_fingerprint": "41592b37702966ac3002a33cbc447fd6750350d477beaffd11699561c8191099",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-LINKEDLIST-MERGE_LISTS",
+      "concept_id": "CON-LINKEDLIST-MERGE_LISTS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-LINKEDLIST-006",
+      "scenario": "correct_solution",
+      "source_fingerprint": "ef4bfebdd033f6dfc90467689c020a863d7175a7ec798d72e8e331ea0f75d65a",
+      "topic_id": "TOP-LINKEDLIST"
+    },
+    {
+      "case_id": "leaf::CON-TREES-DIAMETER_HEIGHT_DEPTH",
+      "concept_id": "CON-TREES-DIAMETER_HEIGHT_DEPTH",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-TREES-OFF_BY_ONE_HEIGHT",
+      "language": "java",
+      "question_id": "ALG-TREES-006",
+      "scenario": "misconception",
+      "source_fingerprint": "ccf9ef48567a79f4f734dfb99e6567f47b7c341745a98c510a9b5d5beab7df3e",
+      "topic_id": "TOP-TREES"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-COUNT_INVERSIONS",
+      "concept_id": "CON-RECURSION-COUNT_INVERSIONS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-RECURSION-CROSS_INV_COUNT_MISCOUNT",
+      "language": "cpp",
+      "question_id": "ALG-RECURSION-010",
+      "scenario": "misconception",
+      "source_fingerprint": "9c72a5e0d5f81d1a1856bdce86b7f59e113bf9e8b94a722c25d437a55b07e754",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-HEAP-HUFFMAN_ENCODING",
+      "concept_id": "CON-HEAP-HUFFMAN_ENCODING",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-HEAP-005",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "6df2b357be5ace44b4ed9b470001c736ff653d6ea4b43527312dc0d0da6cf9fd",
+      "topic_id": "TOP-HEAP"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-BELLMAN_FORD",
+      "concept_id": "CON-GRAPHS-BELLMAN_FORD",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-UNREACHABLE_NEG_CYCLE",
+      "language": "java",
+      "question_id": "ALG-GRAPHS-009",
+      "scenario": "misconception",
+      "source_fingerprint": "f3719f758a5f98c40da6c8da0b78f87c6803cbb77cd484edd1c9ef344baae5d4",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-2D_DP",
+      "concept_id": "CON-DP-2D_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-OFF_BY_ONE_RETURN",
+      "language": "cpp",
+      "question_id": "ALG-DP-002",
+      "scenario": "misconception",
+      "source_fingerprint": "030f3766f4f7b3dadc2d97a08d868530834b0b61aa8165fbc9bf10e7ea5fe548",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-PROFIT_BASED_SELECTION",
+      "concept_id": "CON-GREEDY-PROFIT_BASED_SELECTION",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GREEDY-EARLIEST_DEADLINE_GREEDY",
+      "language": "python",
+      "question_id": "ALG-GREEDY-005",
+      "scenario": "misconception",
+      "source_fingerprint": "709ce17f01284e56f11cd5ef4796126ee340aa18bb33b17d4e6d4baa0a7a39fe",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-HEAP_SORT",
+      "concept_id": "CON-SORTING-HEAP_SORT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-SORTING-015",
+      "scenario": "correct_solution",
+      "source_fingerprint": "c5826e64e28712b12db13c94f9407b222324cbb7e4cad5f6ba12330f407f3418",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-MAX_PRODUCT_SUBARRAY",
+      "concept_id": "CON-ARRAY-MAX_PRODUCT_SUBARRAY",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-NEGATIVE_SIGN_HANDLING",
+      "language": "cpp",
+      "question_id": "ALG-ARRAY-010",
+      "scenario": "misconception",
+      "source_fingerprint": "3509c16f08017dec83ae4ea76dbd9f895bead822eec1e4e551e3b2ae2f98bc73",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-ANAGRAM_PERMUTATION_IN_S",
+      "concept_id": "CON-STRING-ANAGRAM_PERMUTATION_IN_S",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STRING-WINDOW_SHRINK_BEFORE_CHECK",
+      "language": "python",
+      "question_id": "ALG-STRING-003",
+      "scenario": "misconception",
+      "source_fingerprint": "2f1f8211c38577dfc10b91edac232f40c45f113fabd08840dd2bdebdbc0d1fff",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-STACK-MIN_MAX_STACK",
+      "concept_id": "CON-STACK-MIN_MAX_STACK",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-STACK-007",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "c7079a7c7e83ebfa6067d78740c5b61dcf12de9d21acf2f0ef72faf16eafc618",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-TREES-BST_BINARY_SEARCH_TREE",
+      "concept_id": "CON-TREES-BST_BINARY_SEARCH_TREE",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-TREES-SUCCESSOR_VALUE_REUSE",
+      "language": "cpp",
+      "question_id": "ALG-TREES-007",
+      "scenario": "misconception",
+      "source_fingerprint": "e78cdba81b85f899a4275c049c03732c6cc8c718c1e61ccccf7a460707aeb431",
+      "topic_id": "TOP-TREES"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-SUBSETS_POWER_SET",
+      "concept_id": "CON-RECURSION-SUBSETS_POWER_SET",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-RECURSION-INCLUDE_BEFORE_EXCLUDE",
+      "language": "python",
+      "question_id": "ALG-RECURSION-003",
+      "scenario": "misconception",
+      "source_fingerprint": "7a690891f255a60648772f8884817d5786585491a4440d94606bd4a8696e24d6",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-DFS",
+      "concept_id": "CON-GRAPHS-DFS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-GRAPHS-002",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "352583d168042b25ecce6c1caec93d4315078e447264118744921f59d3cd08df",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-DIGIT_DP",
+      "concept_id": "CON-DP-DIGIT_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-LEADING_ZERO_MOD",
+      "language": "cpp",
+      "question_id": "ALG-DP-011",
+      "scenario": "misconception",
+      "source_fingerprint": "19e8aebcfe30ce911c582078c77b1f44fab40c329a0f0125fc9e05900076bfe5",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-MINIMUM_REMOVALS",
+      "concept_id": "CON-GREEDY-MINIMUM_REMOVALS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GREEDY-SORT_BY_START_INSTEAD_OF_E",
+      "language": "python",
+      "question_id": "ALG-GREEDY-003",
+      "scenario": "misconception",
+      "source_fingerprint": "5884093fea98154ecab91432dc155ab7ccd78c61c59b302eb8b6979f27466207",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-COUNTING_SORT",
+      "concept_id": "CON-SORTING-COUNTING_SORT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-SORTING-NEGATIVE_INDEX_MISUNDERSTA",
+      "language": "java",
+      "question_id": "ALG-SORTING-007",
+      "scenario": "misconception",
+      "source_fingerprint": "6566c81a4b99d0f602968d46f76c5fff1df40dd0f6967bec8c8611d6be047b90",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-PREFIX_XOR",
+      "concept_id": "CON-ARRAY-PREFIX_XOR",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-ARRAY-007",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "fc87c9fa9f562809e450fbe04e3b2687616e9206a66d186bfa5010378fc19847",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-STRING_COMPRESSION",
+      "concept_id": "CON-STRING-STRING_COMPRESSION",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STRING-COUNT_INCREMENT_BEFORE_CHE",
+      "language": "python",
+      "question_id": "ALG-STRING-006",
+      "scenario": "misconception",
+      "source_fingerprint": "89ef70cdcdccc18f6adcbcf8633118520a032dbdf1d68615059348e358c7703a",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-STACK-EXPRESSION_HANDLING",
+      "concept_id": "CON-STACK-EXPRESSION_HANDLING",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STACK-OPERAND_ORDER_REVERSED",
+      "language": "java",
+      "question_id": "ALG-STACK-008",
+      "scenario": "misconception",
+      "source_fingerprint": "284634272547e9612ceeaef9dfd7e38bfae74ab4d2005d834877eef41b629b4a",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-PERMUTATIONS_COMBINATION",
+      "concept_id": "CON-RECURSION-PERMUTATIONS_COMBINATION",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-RECURSION-004",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "14779099b3a26b8496928c0dc6070db4d87263dc30edfe7a0909d4e8d6075c67",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-KAHN_S_ALGORITHM_BFS_IN_",
+      "concept_id": "CON-GRAPHS-KAHN_S_ALGORITHM_BFS_IN_",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-INDEGREE_NOT_UPDATED_AFTER",
+      "language": "python",
+      "question_id": "ALG-GRAPHS-006",
+      "scenario": "misconception",
+      "source_fingerprint": "efbd0353162c2d8e0dca995dc8ac831345b825b8eacd5b60975033b8bd02161b",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-GRID_DP",
+      "concept_id": "CON-DP-GRID_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-DIAGONAL_OVERCOUNT",
+      "language": "java",
+      "question_id": "ALG-DP-018",
+      "scenario": "misconception",
+      "source_fingerprint": "ec8e67430a3fdb7a216e85473e2fa89ed6721e1e32256b95b9b68740a58b381b",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-JUMP_GAME_PATTERN",
+      "concept_id": "CON-GREEDY-JUMP_GAME_PATTERN",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GREEDY-MAX_REACH_NOT_UPDATED_AT_J",
+      "language": "cpp",
+      "question_id": "ALG-GREEDY-008",
+      "scenario": "misconception",
+      "source_fingerprint": "79d3ac439598231b4d3dfcc1233915cccd1eaf9d0c78e3ffc87f99995fd06db4",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-RADIX_SORT",
+      "concept_id": "CON-SORTING-RADIX_SORT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-SORTING-008",
+      "scenario": "correct_solution",
+      "source_fingerprint": "bf0761a302bcd5b5e0cf923f2a1c4769d75c5edaaa4a1e87f5be7c4305826748",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-SAME_DIRECTION_FAST_SLOW",
+      "concept_id": "CON-ARRAY-SAME_DIRECTION_FAST_SLOW",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-FAST_POINTER_INITIAL_OFFSE",
+      "language": "java",
+      "question_id": "ALG-ARRAY-002",
+      "scenario": "misconception",
+      "source_fingerprint": "7bcfa2fb490e31bca1e818bc29b06f34a9b1d60f983eec3f5f084ab13475b193",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-STRING-Z_ALGORITHM",
+      "concept_id": "CON-STRING-Z_ALGORITHM",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-STRING-TIME_COMPLEXITY_OVERESTIMA",
+      "language": "cpp",
+      "question_id": "ALG-STRING-009",
+      "scenario": "misconception",
+      "source_fingerprint": "a41d461e82a8675427f872f0566ce73484ac818bf8c2f12e64747ff08d771f0d",
+      "topic_id": "TOP-STRING"
+    },
+    {
+      "case_id": "leaf::CON-STACK-HISTOGRAM_PATTERN",
+      "concept_id": "CON-STACK-HISTOGRAM_PATTERN",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-STACK-009",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "3cf54d22badf84ed9242c13c9fc1d61408fd39cf99dd0fee6a2728ba8badbb8d",
+      "topic_id": "TOP-STACK"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-WORD_SEARCH_ON_GRID",
+      "concept_id": "CON-RECURSION-WORD_SEARCH_ON_GRID",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-RECURSION-VISIT_REUSE_IN_SAME_PATH",
+      "language": "java",
+      "question_id": "ALG-RECURSION-005",
+      "scenario": "misconception",
+      "source_fingerprint": "8c425baefbcc60b5067eb511e7dbc62ca63010a1ce8f4581fa8fcc4d7a455d9f",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-PRIMS",
+      "concept_id": "CON-GRAPHS-PRIMS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-STALE_HEAP_HANDLING",
+      "language": "cpp",
+      "question_id": "ALG-GRAPHS-012",
+      "scenario": "misconception",
+      "source_fingerprint": "dce3001e328834a750d65f2c76425f47b117731a2c0a1d209b5f51a8befbe11e",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-SEQUENCE_DP",
+      "concept_id": "CON-DP-SEQUENCE_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "python",
+      "question_id": "ALG-DP-021",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "156f27e13ab1fad559c43e7bc5d504812c04a07de0d0f2c2353fa7814288474e",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GREEDY-HUFFMAN_MERGE_COST",
+      "concept_id": "CON-GREEDY-HUFFMAN_MERGE_COST",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GREEDY-MERGE_ORDER_INDEPENDENCE",
+      "language": "java",
+      "question_id": "ALG-GREEDY-018",
+      "scenario": "misconception",
+      "source_fingerprint": "06bd511bec74b20fa34605d3b29aa0c3cb4aa2029713b7e1df76f68ac3e23136",
+      "topic_id": "TOP-GREEDY"
+    },
+    {
+      "case_id": "leaf::CON-SORTING-BUCKET_SORT",
+      "concept_id": "CON-SORTING-BUCKET_SORT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-SORTING-BUCKET_COUNT_MISMATCH",
+      "language": "cpp",
+      "question_id": "ALG-SORTING-018",
+      "scenario": "misconception",
+      "source_fingerprint": "4e86eadf2ed1b23ad7aadce9db76239f713650cd5a202abe3db2b1a1fd2cf004",
+      "topic_id": "TOP-SORTING"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-VARIABLE_SIZE",
+      "concept_id": "CON-ARRAY-VARIABLE_SIZE",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-WINDOW_SHRINK_IF_VS_WHILE",
+      "language": "python",
+      "question_id": "ALG-ARRAY-005",
+      "scenario": "misconception",
+      "source_fingerprint": "82c798058655a2449852dcaa62dbd2f522e65f956bf4373591ab701eeec13c30",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-RECURSION-PALINDROME_PARTITIONING",
+      "concept_id": "CON-RECURSION-PALINDROME_PARTITIONING",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-RECURSION-006",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "ea65a9d35b7cd86a280a9d46ec0ec10bdaec7d966647c2bb5bd52ebe315485ce",
+      "topic_id": "TOP-RECURSION"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-UNDIRECTED",
+      "concept_id": "CON-GRAPHS-UNDIRECTED",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-PARENT_AS_CYCLE_DETECTOR",
+      "language": "cpp",
+      "question_id": "ALG-GRAPHS-018",
+      "scenario": "misconception",
+      "source_fingerprint": "b1aa6fd6d482a686aff4d0b0df587e5c8999085145cb1e0997ce64b5cf034151",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-TABULATION",
+      "concept_id": "CON-DP-TABULATION",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-OVERLOOK_MIN_OVER_PREVIOUS",
+      "language": "python",
+      "question_id": "ALG-DP-028",
+      "scenario": "misconception",
+      "source_fingerprint": "8bb43c50eb5255947343b42422157edc987d1093e2925def02c72020cbfb1220",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-2D_PREFIX",
+      "concept_id": "CON-ARRAY-2D_PREFIX",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "java",
+      "question_id": "ALG-ARRAY-008",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "f4a142d9ea9c12b07fc19935e21395db9b1b619ae46802ca91d0804b09541e8c",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-DFS_BASED_TOPO_SORT",
+      "concept_id": "CON-GRAPHS-DFS_BASED_TOPO_SORT",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-DFS_POST_ORDER_REVERSE_MIS",
+      "language": "cpp",
+      "question_id": "ALG-GRAPHS-021",
+      "scenario": "misconception",
+      "source_fingerprint": "495bfeb62289214d9c0217ec378e528d2575d34b1e96b1d8e6e4f65e868ab125",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-DECISION_DP",
+      "concept_id": "CON-DP-DECISION_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-OVERLAP_PREVENTION_CHECK",
+      "language": "python",
+      "question_id": "ALG-DP-005",
+      "scenario": "misconception",
+      "source_fingerprint": "e3a6c67bd431ef02b8f6e6d9016ecc619a380f42705c985cefcac6f071708b0d",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-PARTITION_DUTCH_FLAG",
+      "concept_id": "CON-ARRAY-PARTITION_DUTCH_FLAG",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-SWAP_ORDER_ERROR",
+      "language": "java",
+      "question_id": "ALG-ARRAY-003",
+      "scenario": "misconception",
+      "source_fingerprint": "18fdf8ab593ccc25bcf7330334a77fc595e9e9e7decc6120fd456a1d2154247c",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-FLOYD_WARSHALL_ALL_PAIRS",
+      "concept_id": "CON-GRAPHS-FLOYD_WARSHALL_ALL_PAIRS",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-GRAPHS-010",
+      "scenario": "correct_solution",
+      "source_fingerprint": "120e745707a18743113be5acc95a1d80b9764f17e82ecb159fd274751b734770",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-DP_ON_TREES",
+      "concept_id": "CON-DP-DP_ON_TREES",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-INCLUDE_CHILD_WITH_PARENT",
+      "language": "python",
+      "question_id": "ALG-DP-012",
+      "scenario": "misconception",
+      "source_fingerprint": "5483e7eba570cefeefff6719791cbc2ecbfc9a3516625c89632a8a2111952a5f",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-ARRAY-SUBARRAY_WITH_GIVEN_XOR_",
+      "concept_id": "CON-ARRAY-SUBARRAY_WITH_GIVEN_XOR_",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-ARRAY-XOR_SLIDING_WINDOW",
+      "language": "java",
+      "question_id": "ALG-ARRAY-011",
+      "scenario": "misconception",
+      "source_fingerprint": "443cb8f64c4566157ab7d0ffccf23450404a8dce5ebeb465512e2f6a6293d6b5",
+      "topic_id": "TOP-ARRAY"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-UNION_FIND_DSU_DETECT_CY",
+      "concept_id": "CON-GRAPHS-UNION_FIND_DSU_DETECT_CY",
+      "expect_abstain": true,
+      "expected_correctness": [],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-GRAPHS-013",
+      "scenario": "stub_abstain",
+      "source_fingerprint": "4ef01244fd643aff4b7ed6e1b540a5b8a43a457291e93297c7bcd2e0811c3d72",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-PARTITION_DP",
+      "concept_id": "CON-DP-PARTITION_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-DP-CONTIGUITY_REQUIRED",
+      "language": "python",
+      "question_id": "ALG-DP-008",
+      "scenario": "misconception",
+      "source_fingerprint": "e1ea922946072a38fec259bdb2e39a96a144bc75ecc01a81c825ccc09e7aaa5d",
+      "topic_id": "TOP-DP"
+    },
+    {
+      "case_id": "leaf::CON-GRAPHS-BIPARTITE_MULTI_SOURCE_B",
+      "concept_id": "CON-GRAPHS-BIPARTITE_MULTI_SOURCE_B",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": "MC-GRAPHS-MULTI_SOURCE_INIT_MISS",
+      "language": "java",
+      "question_id": "ALG-GRAPHS-028",
+      "scenario": "misconception",
+      "source_fingerprint": "5a93be4f008280ad8d16273a9b308cb56b963530b18524bec6aaf35ab3783430",
+      "topic_id": "TOP-GRAPHS"
+    },
+    {
+      "case_id": "leaf::CON-DP-INTERVAL_DP",
+      "concept_id": "CON-DP-INTERVAL_DP",
+      "expect_abstain": false,
+      "expected_correctness": [
+        "incorrect",
+        "partially_correct"
+      ],
+      "expected_misconception_id": null,
+      "language": "cpp",
+      "question_id": "ALG-DP-009",
+      "scenario": "partial_edge_case",
+      "source_fingerprint": "ae4f94ab7d11112c85bb7c9225d1b30ccf78e6aa72dd94e29eb113dee70c53c1",
+      "topic_id": "TOP-DP"
+    }
+  ],
+  "status": "partial",
+  "version": 1
+}
