@@ -289,8 +289,14 @@ def test_control_static_correctness_only(api, db):
 def test_scope_validation_health_cors_and_empty_pool(api, db):
     client, fake = api
     headers = register(client)
-    empty = next(c for c in db.scalars(select(Concept).where(Concept.is_leaf.is_(True)))
-                 if not db.scalar(select(Question).where(Question.concept_id == c.concept_id)))
+    # Daily catalog batches may cover every leaf. Keep the empty-pool fixture
+    # explicit rather than depending on a gap in the current source bank.
+    template = db.scalar(select(Concept).where(Concept.is_leaf.is_(True)))
+    empty = Concept(concept_id="CON-TEST-EMPTY", topic_id=template.topic_id,
+                    name="Empty test concept", depth=1, display_order=999,
+                    is_leaf=True, prerequisite_ids_json=[], status="active")
+    db.add(empty)
+    db.commit()
     response = client.post("/api/v1/assessments", headers=headers,
         json={"scope_type": "concept", "target_concept_id": empty.concept_id})
     assert response.status_code == 404 and response.json()["code"] == "NO_QUESTIONS_AVAILABLE"
