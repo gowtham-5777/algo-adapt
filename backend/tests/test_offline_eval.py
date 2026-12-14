@@ -110,8 +110,8 @@ def test_live_unavailable_checkpoints_without_exposing_error(bank, monkeypatch):
             closed.append(True)
     monkeypatch.setattr(evaluation, "LLMClient", Unavailable)
     result = evaluation.run_live(bank, 0, True, 0, lambda r: saved.append(evaluation.copy.deepcopy(r)))
-    assert result["status"] == "partial"
-    assert len(result["traces"]) == 1
+    assert result["status"] == "batch_complete"
+    assert len(result["traces"]) == 10
     assert saved and closed
     assert "secret-provider-message" not in json.dumps(result)
 
@@ -130,7 +130,11 @@ def test_live_production_adapter_with_observed_retries(bank, monkeypatch):
                                usage=SimpleNamespace(prompt_tokens=10, completion_tokens=5))
     monkeypatch.setattr(adapter.client.chat.completions, "create", create)
     monkeypatch.setattr(evaluation, "LLMClient", lambda: adapter)
-    result = evaluation.run_live(bank, 0, True, 0, lambda _: None)
+    cases = evaluation.calibration_cases(bank)
+    for case in cases:
+        case["question"] = {"concept_id": case["question"]["concept_id"], "statement": "Check palindrome"}
+        case["code"] = "return False"
+    result = evaluation.run_live(bank, 0, True, 0, lambda _: None, cases_override=cases)
     assert result["status"] == "complete"
     assert result["metrics"]["schema_validity"] == evaluation.rate(10, 11)
     assert result["metrics"]["adapter_success"] == evaluation.rate(10, 10)
@@ -138,6 +142,75 @@ def test_live_production_adapter_with_observed_retries(bank, monkeypatch):
     assert result["metrics"]["unknown_ids_rejected"] == evaluation.rate(10, 10)
     assert all(t["attempt_persisted_before_call"] for t in result["traces"])
     assert all(c["response_format"]["json_schema"]["strict"] for c in calls)
+    assert all(c["max_completion_tokens"] == 1200 for c in calls)
+
+
+@pytest.mark.parametrize("status,message,expected_calls", [
+    (413, "Request too large for TPM", 2),
+    (429, "Tokens per day (TPD) exceeded", 1),
+    (429, "Requests per day (RPD) exceeded", 1),
+    (429, "Tokens per minute (TPM) exceeded", 3),
+    (429, "Requests per minute (RPM) exceeded", 3),
+])
+def test_http_failures_budget_and_continuation(bank, monkeypatch, status, message, expected_calls):
+    import httpx
+    from pydantic import SecretStr
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "groq_api_key", SecretStr("gsk_sensitive_value"))
+    sleeps, calls = [], []
+    monkeypatch.setattr(evaluation.time, "sleep", sleeps.append)
+    adapter = evaluation.LLMClient()
+    def create(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            response = httpx.Response(status, request=httpx.Request("POST", "https://example.invalid"))
+            raise evaluation.APIStatusError(message, response=response,
+                body={"error": {"message": message + " api_key=gsk_sensitive_value"}})
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(evaluation.payload("MC-FAKE-999"))))], usage=None)
+    monkeypatch.setattr(adapter.client.chat.completions, "create", create)
+    monkeypatch.setattr(evaluation, "LLMClient", lambda: adapter)
+    cases = evaluation.calibration_cases(bank)[:2]
+    for case in cases:
+        case["question"] = {"concept_id": case["question"]["concept_id"], "statement": "Check palindrome"}
+    result = evaluation.run_live(bank, 0, False, 0, lambda _: None, cases_override=cases)
+    assert len(calls) == expected_calls
+    assert len(result["traces"]) == (1 if "day" in message else 2)
+    attempt = result["traces"][0]["transport_attempts"][0]
+    assert attempt["http_status"] == status and message in attempt["error_message"]
+    assert "gsk_sensitive_value" not in json.dumps(result)
+    assert result["status"] == ("partial" if "day" in message else "batch_complete" if status == 413 else "complete")
+    if status == 429 and "minute" in message:
+        assert any(s > 59 for s in sleeps)
+
+
+def test_zenodo_truncation_trace_and_local_budget(bank, monkeypatch):
+    from offline_eval_tracks import truncate_submission, TRUNCATION_MARKER
+    code, metadata = truncate_submission("x" * 4000)
+    assert len(code) == 3500 and code.endswith(TRUNCATION_MARKER)
+    assert metadata == dict(code_truncated=True, original_char_len=4000)
+    assert truncate_submission("x" * 3500) == ("x" * 3500, dict(code_truncated=False, original_char_len=3500))
+    received = []
+    class Adapter:
+        def __init__(self):
+            self.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **_: None)), close=lambda: None)
+        def analyze_response(self, **kwargs):
+            received.append(kwargs)
+            raise evaluation.AnalysisUnavailable("unavailable")
+    monkeypatch.setattr(evaluation, "LLMClient", Adapter)
+    case = evaluation.calibration_cases(bank)[0]
+    case.update(kind="zenodo", code="x" * 4000)
+    case["question"]["test_cases"] = "x" * 20000
+    result = evaluation.run_live(bank, 0, False, 0, lambda _: None, cases_override=[case])
+    trace = result["traces"][0]
+    assert trace["code_truncated"] and trace["original_char_len"] == 4000
+    assert trace["test_cases_omitted"] and received[0]["question"]["test_cases"] == []
+    assert received[0]["learner_response"] == code and len(case["code"]) == 4000
+    adapter = Adapter()
+    observer = evaluation.TransportObserver(adapter, 0)
+    with pytest.raises(evaluation.AnalysisUnavailable):
+        observer.create(messages=[{"content": "x" * 8000}], response_format={})
+    assert observer.attempts[0]["error"] == "local_request_budget_exceeded"
+    observer.close()
 
 
 def test_skip_live_cli(tmp_path):
@@ -278,11 +351,14 @@ def test_dual_tracks_resume_and_skip_live_preserves_traces(tree, bank, tmp_path,
     evaluation.run_tracks(bank, live, available, 2, 0, 0, lambda _: None)
     first_ids = set(calls)
     assert len(first_ids) == 6  # two external + four injections
+    failed = live["tracks"]["external"]["traces"][0]
+    failed["schema_valid"] = False
+    failed["transport_attempts"] = [{"http_status": 413}]
     evaluation.atomic_json(report_path, dict(live=live))
     resumed, available = evaluation.prepare_live(tree, bank, benchmark_path, report_path)
     calls.clear()
     evaluation.run_tracks(bank, resumed, available, 2, 0, 0, lambda _: None)
-    assert len(calls) == 2 and not first_ids.intersection(calls)
+    assert len(calls) == 2 and first_ids.intersection(calls) == {failed["case_id"]}
     evaluation.atomic_json(report_path, dict(live=resumed))
     monkeypatch.setattr(evaluation, "run_tracks", lambda *_: pytest.fail("--skip-live must never call a live adapter"))
     assert evaluation.main(["--skip-live", "--benchmark", str(benchmark_path), "--output-dir", str(tmp_path)]) == 0

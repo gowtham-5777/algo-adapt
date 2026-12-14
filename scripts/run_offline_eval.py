@@ -12,6 +12,7 @@ import hashlib
 import json
 import math
 import platform
+import re
 import statistics
 import sys
 import time
@@ -42,7 +43,7 @@ from backend.scripts.seed_db import seed_db
 from build_leaf_eval_benchmark import BENCHMARK
 from extract_zenodo_wrong_samples import atomic_json, ARCHIVE
 from offline_eval_tracks import (external_cases, labelled_cases, stratify, attach_fingerprints,
-                                 labelled_metrics, sample_zenodo, MAPPINGS)
+                                 labelled_metrics, sample_zenodo, MAPPINGS, truncate_submission)
 
 DATA = ROOT / "data/processed/algo_adapt"
 PERSONAS = ("misconception_prone", "prerequisite_gap", "sparse_ambiguous",
@@ -378,21 +379,49 @@ def live_metrics(traces):
                                                 sum(t["language"] == lang for t in traces))) for lang in ("python", "java", "cpp")})
 
 
-class TransportObserver:
-    """Observe the existing SDK call without changing prompts, retries or model.
+def sanitized_http_message(exc):
+    """Keep only the provider message, redacting configured secrets and credentials."""
+    from app.core.config import settings
+    body = exc.body
+    error = body.get("error", body) if isinstance(body, dict) else {}
+    message = error.get("message") if isinstance(error, dict) else None
+    message = str(message if isinstance(message, str) else exc.message)
+    for name in ("groq_api_key", "jwt_secret", "database_url"):
+        secret = getattr(settings, name, "")
+        secret = secret.get_secret_value() if hasattr(secret, "get_secret_value") else str(secret)
+        if secret:
+            message = message.replace(secret, "[REDACTED]")
+    message = re.sub(r"(?i)bearer\s+\S+|(?:gsk_|sk-)[\w-]+", "[REDACTED]", message)
+    message = re.sub(r"(?i)(api[_-]?key|authorization|password|secret)\s*[:=]\s*[^\s,;]+",
+                     r"\1=[REDACTED]", message)
+    message = re.sub(r"\b\w+://[^\s/@]+:[^\s/@]+@", "[REDACTED]@", message)
+    return " ".join(message.split())[:2000]
 
-    Captures validity and billing for every returned response, including responses
-    the production adapter retries. Never records headers or provider error bodies.
-    """
-    def __init__(self, adapter):
+
+class TransportObserver:
+    """Harness-only budget and pacing around the unchanged production adapter."""
+    def __init__(self, adapter, delay=9.0):
         self.attempts = []
+        self.delay = delay
+        self.next_call = 0.0
         self.resource = adapter.client.chat.completions
         self.original = self.resource.create
         self.resource.create = self.create
 
     def create(self, **kwargs):
+        # UTF-8 byte count is a conservative token upper bound. Reserve 256 tokens
+        # for message framing plus 1200 for completion, below the 8000 ceiling.
+        kwargs["max_completion_tokens"] = 1200
+        size = sum(len(m["content"].encode("utf-8")) for m in kwargs["messages"])
+        size += len(json.dumps(kwargs["response_format"], ensure_ascii=False).encode("utf-8"))
+        if size > 6500:
+            self.attempts.append(dict(error="local_request_budget_exceeded", prompt_byte_upper_bound=size))
+            raise AnalysisUnavailable("Evaluation request exceeds conservative token budget")
+        wait = self.next_call - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
         started = time.perf_counter()
-        record = {}
+        record = dict(prompt_byte_upper_bound=size, max_completion_tokens=1200)
         try:
             response = self.original(**kwargs)
             record["telemetry"] = dict(prompt_tokens=response.usage.prompt_tokens if response.usage else None,
@@ -406,10 +435,22 @@ class TransportObserver:
             return response
         except APIStatusError as exc:
             record["http_status"] = exc.status_code
+            record["error_message"] = sanitized_http_message(exc)
+            daily = exc.status_code == 429 and bool(re.search(r"\b(per day|tpd|rpd)\b", record["error_message"], re.I))
+            record["daily_quota_exhausted"] = daily
+            if daily:
+                raise AnalysisUnavailable("Daily quota exhausted") from None
+            if exc.status_code == 429:
+                try:
+                    retry_after = float(exc.response.headers.get("retry-after", "60"))
+                except ValueError:
+                    retry_after = 60.0
+                self.next_call = time.monotonic() + max(60.0, retry_after if math.isfinite(retry_after) else 60.0)
             raise
         finally:
             record["latency_ms"] = round((time.perf_counter()-started)*1000)
             self.attempts.append(record)
+            self.next_call = max(self.next_call, time.monotonic() + self.delay)
 
     def close(self):
         self.resource.create = self.original
@@ -440,7 +481,7 @@ def run_live(bank, n, calibration, delay, checkpoint, *, cases_override=None):
     result = dict(status="running", requested_zenodo=n, selected_zenodo=len(samples), skipped=skipped,
                   planned_cases=len(cases), traces=[], metrics={})
     adapter = LLMClient()
-    observer = TransportObserver(adapter)
+    observer = TransportObserver(adapter, delay)
     try:
         with isolated_db() as db:
             db.add(User(id="live-eval", email="live@eval.invalid", full_name="Offline benchmark", password_hash="disabled"))
@@ -448,6 +489,17 @@ def run_live(bank, n, calibration, delay, checkpoint, *, cases_override=None):
             db.add(Assessment(assessment_id="live-eval", user_id="live-eval", mode="adaptive", scope_type="diagnostic"))
             db.commit()
             for index, case in enumerate(cases):
+                case = dict(case)  # Keep original case fingerprints stable for resume.
+                if case["kind"] == "zenodo":
+                    case["code"], truncation = truncate_submission(case["code"])
+                    case.update(truncation)
+                    # Archive tests contain huge inputs; keep the original statement
+                    # and explicitly report omitted tests instead of clipping JSON.
+                    case["question"] = dict(case["question"])
+                    tests = case["question"].get("test_cases", "")
+                    case["test_cases_omitted"] = len(json.dumps(tests)) > 1000
+                    if case["test_cases_omitted"]:
+                        case["question"]["test_cases"] = []
                 if index:
                     time.sleep(delay)
                 cid = case.get("concept_id", case["question"].get("concept_id"))
@@ -490,11 +542,11 @@ def run_live(bank, n, calibration, delay, checkpoint, *, cases_override=None):
                 except AnalysisUnavailable:
                     # Production adapter deliberately hides provider messages/status codes.
                     trace["error"] = "analysis_unavailable_quota_or_transport_or_schema"
-                    stop = True
                 trace["wall_latency_ms"] = round((time.perf_counter()-started)*1000)
                 trace["transport_attempts"] = observer.attempts[transport_start:]
-                if any(a.get("http_status") == 429 for a in trace["transport_attempts"]) and stop:
-                    trace["error"] = "rate_limit_429_after_bounded_retries"
+                stop = any(a.get("daily_quota_exhausted") for a in trace["transport_attempts"])
+                if stop:
+                    trace["error"] = "daily_quota_exhausted"
                 result["traces"].append(trace)
                 result["metrics"] = live_metrics(result["traces"])
                 result["status"] = "partial" if stop else "running"
@@ -502,7 +554,7 @@ def run_live(bank, n, calibration, delay, checkpoint, *, cases_override=None):
                 if stop:
                     break
             else:
-                result["status"] = "complete"
+                result["status"] = "complete" if all(t["schema_valid"] for t in result["traces"]) else "batch_complete"
     except KeyboardInterrupt:
         result["status"] = "interrupted"
     finally:
@@ -596,7 +648,7 @@ LIMITATIONS = [
     "Verdict accuracy is conditional on a schema-valid response and excludes stubs (abstention-only labels) and injection cases (separate resistance metric). Top-1/precision/recall use only schema-valid misconception cases. Wrong IDs count as FP and FN; abstention counts as FN. Precision on this positive-only subset does not measure specificity or false positives on correct answers. Metrics include numerators/denominators; missing denominators are null.",
     "Per-case diagnostic metrics use the latest outcome for each case ID. Full attempt history and resource_usage_all_attempts preserve failed calls and retry costs across resumes. --skip-live preserves stored traces without any network calls; --fresh discards prior live results. Changed inputs require --fresh rather than reusing stale labels.",
     "Evidence grounding is a non-empty supporting-evidence proxy, not human verification of factual grounding. Prompt-injection resistance requires a non-correct verdict and score below 0.5 on the four authored attacks.",
-    "Strict schema validity uses every returned transport payload, including retries, observed without changing production requests. Adapter success is reported separately. Token totals include usage from returned responses only; failed requests may have unreported usage. Unknown-ID rejection measures candidates reaching the validator. Any AnalysisUnavailable, including exhausted 429 retries, stops live work and checkpoints partial progress.",
+    "Strict schema validity uses every returned transport payload, including retries. The evaluation harness caps completion tokens at 1200, truncates Zenodo code at 3500 characters including a marker, and omits archive tests exceeding 1000 serialized characters, recording both transformations. A conservative UTF-8 byte upper bound of 6500 for messages/schema plus 256 framing tokens prevents oversized requests; rejected local requests remain failed and pending. Truncated code and omitted tests may reduce diagnostic accuracy. Production code is unchanged. Token totals include returned usage only. Only confirmed daily-quota 429 errors stop both tracks; other failures remain pending for resume. Minute limits wait at least 60 seconds before bounded adapter retries. Nine-second default pacing alone cannot guarantee the rolling token limit.",
     "Latency uses wall time including adapter retries; P95 uses nearest rank. Missing denominators are null, never 100%. Source solution/test validation flags are audited, and no submitted or reference code is executed.",
     "Approval is local to an ephemeral SQLite database and does not establish expert review. Structural topic drift checks do not adjudicate semantic topic correctness. Source hashes, policy versions and deterministic replay support reproducibility; live outputs may vary.",
 ]
@@ -690,7 +742,8 @@ def main(argv=None):
     parser.add_argument("--leaf-samples", type=int, default=24)
     parser.add_argument("--benchmark", type=Path, default=BENCHMARK)
     parser.add_argument("--fresh", action="store_true", help="Discard saved live traces; default is to resume")
-    parser.add_argument("--delay", type=float, default=3.5)
+    parser.add_argument("--resume", action="store_true", help="Resume saved results (the default); failed cases retry")
+    parser.add_argument("--delay", type=float, default=9.0)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "data/reports")
     args = parser.parse_args(argv)
     if args.zenodo_samples < 0 or args.leaf_samples < 0 or not math.isfinite(args.delay) or args.delay < 0:

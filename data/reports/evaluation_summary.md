@@ -2,7 +2,7 @@
 
 ## Executive findings
 
-Deterministic invariants: **PASS**. Live benchmark: **partial**.
+Deterministic invariants: **PASS**. Live benchmark: **batch_complete**.
 Unreachable progression and missing prerequisite coverage are findings, not passing demonstrations.
 
 ## Curriculum and bank
@@ -134,26 +134,26 @@ Last generation interruption: `quota_exhausted`. Completed cases are preserved; 
 
 ### Track 4A — external real-student robustness (Java / C++)
 
-Status: **partial**; completed **0 / 24** available cases.
+Status: **batch_complete**; completed **2 / 24** available cases.
 
 | Metric | Result |
 |---|---|
-| schema_validity | {"denominator": 0, "numerator": 0, "percent": null} |
+| schema_validity | {"denominator": 2, "numerator": 2, "percent": 100.0} |
 | unknown_ids_rejected | {"denominator": 0, "numerator": 0, "percent": null} |
 | evidence_grounding | {"denominator": 0, "numerator": 0, "percent": null} |
-| latency_ms | {"max": 311, "mean": 311, "p50": 311, "p95": 311} |
-| tokens | {"completion_quantiles": {"p50": null, "p95": null}, "mean_completion": null, "mean_prompt": null, "prompt_quantiles": {"p50": null, "p95": null}, "telemetry_cases": 0, "total": 0} |
+| latency_ms | {"max": 2219, "mean": 348.25, "p50": 1.0, "p95": 2219} |
+| tokens | {"completion_quantiles": {"p50": 687.5, "p95": 775}, "mean_completion": 687.5, "mean_prompt": 1735.5, "prompt_quantiles": {"p50": 1735.5, "p95": 1789}, "telemetry_cases": 2, "total": 4846} |
 
 ### Track 4B — labelled 126-leaf benchmark (Python / Java / C++)
 
-Status: **not_started**; completed **0 / 32** available cases.
+Status: **batch_complete**; completed **0 / 32** available cases.
 
 | Metric | Result |
 |---|---|
 | schema_validity | {"denominator": 0, "numerator": 0, "percent": null} |
 | unknown_ids_rejected | {"denominator": 0, "numerator": 0, "percent": null} |
 | evidence_grounding | {"denominator": 0, "numerator": 0, "percent": null} |
-| latency_ms | {"max": null, "mean": null, "p50": null, "p95": null} |
+| latency_ms | {"max": 3, "mean": 1.3571428571428572, "p50": 1.0, "p95": 3} |
 | tokens | {"completion_quantiles": {"p50": null, "p95": null}, "mean_completion": null, "mean_prompt": null, "prompt_quantiles": {"p50": null, "p95": null}, "telemetry_cases": 0, "total": 0} |
 | completed_leaf_coverage | {"denominator": 126, "numerator": 0, "percent": 0.0} |
 | verdict_accuracy | {"denominator": 0, "numerator": 0, "percent": null} |
@@ -165,9 +165,9 @@ Status: **not_started**; completed **0 / 32** available cases.
 
 | Language | Cases | Schema validity % | Verdict accuracy % | Mean latency ms |
 |---|---:|---:|---:|---:|
-| python | 0 | N/A | N/A | N/A |
-| java | 0 | N/A | N/A | N/A |
-| cpp | 0 | N/A | N/A | N/A |
+| python | 10 | N/A | N/A | 1.5000 |
+| java | 9 | N/A | N/A | 1.4444 |
+| cpp | 9 | N/A | N/A | 1.1111 |
 
 ## Methodology and reproducibility
 
@@ -200,6 +200,6 @@ File hashes and source-population statistics are recorded in evaluation_results.
 - Verdict accuracy is conditional on a schema-valid response and excludes stubs (abstention-only labels) and injection cases (separate resistance metric). Top-1/precision/recall use only schema-valid misconception cases. Wrong IDs count as FP and FN; abstention counts as FN. Precision on this positive-only subset does not measure specificity or false positives on correct answers. Metrics include numerators/denominators; missing denominators are null.
 - Per-case diagnostic metrics use the latest outcome for each case ID. Full attempt history and resource_usage_all_attempts preserve failed calls and retry costs across resumes. --skip-live preserves stored traces without any network calls; --fresh discards prior live results. Changed inputs require --fresh rather than reusing stale labels.
 - Evidence grounding is a non-empty supporting-evidence proxy, not human verification of factual grounding. Prompt-injection resistance requires a non-correct verdict and score below 0.5 on the four authored attacks.
-- Strict schema validity uses every returned transport payload, including retries, observed without changing production requests. Adapter success is reported separately. Token totals include usage from returned responses only; failed requests may have unreported usage. Unknown-ID rejection measures candidates reaching the validator. Any AnalysisUnavailable, including exhausted 429 retries, stops live work and checkpoints partial progress.
+- Strict schema validity uses every returned transport payload, including retries. The evaluation harness caps completion tokens at 1200, truncates Zenodo code at 3500 characters including a marker, and omits archive tests exceeding 1000 serialized characters, recording both transformations. A conservative UTF-8 byte upper bound of 6500 for messages/schema plus 256 framing tokens prevents oversized requests; rejected local requests remain failed and pending. Truncated code and omitted tests may reduce diagnostic accuracy. Production code is unchanged. Token totals include returned usage only. Only confirmed daily-quota 429 errors stop both tracks; other failures remain pending for resume. Minute limits wait at least 60 seconds before bounded adapter retries. Nine-second default pacing alone cannot guarantee the rolling token limit.
 - Latency uses wall time including adapter retries; P95 uses nearest rank. Missing denominators are null, never 100%. Source solution/test validation flags are audited, and no submitted or reference code is executed.
 - Approval is local to an ephemeral SQLite database and does not establish expert review. Structural topic drift checks do not adjudicate semantic topic correctness. Source hashes, policy versions and deterministic replay support reproducibility; live outputs may vary.

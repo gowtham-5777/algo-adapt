@@ -6,6 +6,16 @@ from build_leaf_eval_benchmark import benchmark_plan, fingerprint, load_cases, r
 from pathlib import Path
 from extract_zenodo_wrong_samples import ARCHIVE, archive_rows, normalize_language
 
+CODE_CHAR_LIMIT = 3500
+TRUNCATION_MARKER = "\n/* [truncated for TPM budget] */"
+
+
+def truncate_submission(source_code, limit=CODE_CHAR_LIMIT):
+    """Bound the evaluated copy, including the marker; never alter source data."""
+    truncated = len(source_code) > limit
+    code = source_code[:limit-len(TRUNCATION_MARKER)] + TRUNCATION_MARKER if truncated else source_code
+    return code, dict(code_truncated=truncated, original_char_len=len(source_code))
+
 # These are explicit nearest-taxonomy mappings, not labels for real student code.
 MAPPINGS = {
     "prob_001": ("CON-STRING-REVERSE_WORDS_CHARACTERS", "Approximate character-transformation taxonomy for cipher"),
